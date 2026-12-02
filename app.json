@@ -48,9 +48,7 @@
     "updates": {
       "url": "https://u.expo.dev/317172d6-cc28-41a0-8bb9-812884038095"
     },
-    "runtimeVersion": {
-      "policy": "appVersion"
-    },
+    "runtimeVersion": "1.0.0",
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
