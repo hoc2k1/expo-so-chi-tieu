@@ -93,7 +93,7 @@ export default function SettingsScreen() {
           id: `upd_${Date.now()}`,
           updateId: (fetched.manifest as any)?.id || `ota_${Date.now()}`,
           channel: Updates.channel || 'preview',
-          runtimeVersion: Updates.runtimeVersion || '1.1.0',
+          runtimeVersion: Updates.runtimeVersion || '1.1.1',
           appliedAt: new Date().toISOString(),
           note:
             (fetched.manifest as any)?.extra?.expoClient?.name ||

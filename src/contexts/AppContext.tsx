@@ -613,7 +613,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               id: `upd_${Date.now()}`,
               updateId: Updates.updateId,
               channel: Updates.channel || 'preview',
-              runtimeVersion: Updates.runtimeVersion || '1.1.0',
+              runtimeVersion: Updates.runtimeVersion || '1.1.1',
               appliedAt: Updates.createdAt
                 ? Updates.createdAt.toISOString()
                 : new Date().toISOString(),
