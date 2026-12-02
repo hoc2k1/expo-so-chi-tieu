@@ -7,7 +7,6 @@ import {
   Pressable,
   Switch,
   Platform,
-  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -21,10 +20,13 @@ import { StorageService } from '../../services/storage';
 import { exportTransactionsToCsv } from '../../services/csvExporter';
 import { formatDateTime } from '../../utils/formatters';
 import { ConfirmModal } from '../../components/ConfirmModal';
-import { GardenSprouts } from '../../components/GardenDecor';
+import { GardenButton, GardenCard } from '../../components/GardenDecor';
 import { FadeInUpView } from '../../components/Motion';
 import { OtaHistoryModal } from '../../components/OtaHistoryModal';
 import { SettingRow } from '../../components/ui/SettingRow';
+import { OptionPills } from '../../components/ui/OptionPills';
+import { APP_VERSION, APP_VERSION_LABEL } from '../../constants/version';
+import { ThemeMode } from '../../models/types';
 import {
   useTheme,
   ThemeColors,
@@ -32,7 +34,6 @@ import {
   Radius,
   Typography,
   TouchTarget,
-  Shadows,
 } from '../../constants/theme';
 
 export default function SettingsScreen() {
@@ -221,9 +222,7 @@ export default function SettingsScreen() {
         {Platform.OS === 'android' && (
           <View style={styles.groupWrapper}>
             <Text style={styles.groupOverline}>QUYỀN HỆ THỐNG & CHẠY NGẦM</Text>
-            <View style={{ position: 'relative', overflow: 'visible' }}>
-              <GardenSprouts variant="minimal" />
-              <View style={styles.groupedCard}>
+            <GardenCard tone="grouped">
                 <SettingRow
                   icon={isPermissionGranted ? 'checkmark-circle' : 'alert-circle'}
                   iconColor={isPermissionGranted ? colors.income : colors.warning}
@@ -295,17 +294,48 @@ export default function SettingsScreen() {
                   showChevron
                   isLast
                 />
-              </View>
-            </View>
+            </GardenCard>
           </View>
         )}
+
+        {/* Appearance / Theme Mode */}
+        <View style={styles.groupWrapper}>
+          <Text style={styles.groupOverline}>GIAO DIỆN</Text>
+          <GardenCard tone="grouped">
+            <View style={styles.windowSection}>
+              <View style={styles.windowHeader}>
+                <View style={[styles.rowIconBox, { backgroundColor: colors.primarySoft }]}>
+                  <Ionicons name="contrast-outline" size={18} color={colors.primary} />
+                </View>
+                <View style={styles.rowTexts}>
+                  <Text style={styles.rowTitle}>Chế độ hiển thị</Text>
+                  <Text style={styles.rowSubtitle}>
+                    Chọn giao diện Sáng, Tối hoặc tự động theo thiết bị
+                  </Text>
+                </View>
+              </View>
+              <OptionPills<ThemeMode>
+                value={settings.themeMode ?? 'system'}
+                options={[
+                  { id: 'system', label: 'Mặc định' },
+                  { id: 'light', label: 'Sáng' },
+                  { id: 'dark', label: 'Tối' },
+                ]}
+                onChange={(mode) => {
+                  const label =
+                    mode === 'system' ? 'Mặc định' : mode === 'light' ? 'Sáng' : 'Tối';
+                  updateSettings({ themeMode: mode });
+                  showToast(`Đã chuyển giao diện: ${label}`, 'info');
+                }}
+              />
+            </View>
+          </GardenCard>
+        </View>
 
         {/* Smart Categorization & Anti-Duplicate */}
         <View style={styles.groupWrapper}>
           <Text style={styles.groupOverline}>CHỐNG TRÙNG & GỢI Ý THÔNG MINH</Text>
-          <View style={{ position: 'relative', overflow: 'visible' }}>
-            <GardenSprouts variant="minimal" />
-            <View style={styles.groupedCard}>
+          <GardenCard tone="grouped">
               <SettingRow
                 icon="sparkles"
                 iconColor={colors.primary}
@@ -342,44 +372,30 @@ export default function SettingsScreen() {
                     </Text>
                   </View>
                 </View>
-                <View style={styles.windowPills}>
-                  {[1, 3, 5, 10].map((mins) => {
-                    const active = settings.duplicateWindowMinutes === mins;
-                    return (
-                      <Pressable
-                        key={mins}
-                        style={[styles.windowPill, active && styles.windowPillActive]}
-                        onPress={() => {
-                          updateSettings({ duplicateWindowMinutes: mins });
-                          showToast(
-                            `Đã đổi thời gian cảnh báo trùng thành ${mins} phút`,
-                            'info'
-                          );
-                        }}
-                      >
-                        <Text
-                          style={[
-                            styles.windowPillText,
-                            active && styles.windowPillTextActive,
-                          ]}
-                        >
-                          {mins} phút
-                        </Text>
-                      </Pressable>
+                <OptionPills<number>
+                  value={settings.duplicateWindowMinutes}
+                  options={[
+                    { id: 1, label: '1 phút' },
+                    { id: 3, label: '3 phút' },
+                    { id: 5, label: '5 phút' },
+                    { id: 10, label: '10 phút' },
+                  ]}
+                  onChange={(mins) => {
+                    updateSettings({ duplicateWindowMinutes: mins });
+                    showToast(
+                      `Đã đổi thời gian cảnh báo trùng thành ${mins} phút`,
+                      'info'
                     );
-                  })}
-                </View>
+                  }}
+                />
               </View>
-            </View>
-          </View>
+          </GardenCard>
         </View>
 
         {/* Backup, Restore & Export */}
         <View style={styles.groupWrapper}>
           <Text style={styles.groupOverline}>SAO LƯU & XUẤT DỮ LIỆU</Text>
-          <View style={{ position: 'relative', overflow: 'visible' }}>
-            <GardenSprouts variant="minimal" />
-            <View style={styles.groupedCard}>
+          <GardenCard tone="grouped">
               <SettingRow
                 icon="cloud-upload"
                 iconColor={colors.info}
@@ -411,20 +427,18 @@ export default function SettingsScreen() {
                 showChevron
                 isLast
               />
-            </View>
-          </View>
+          </GardenCard>
         </View>
 
         {/* OTA Update */}
         <View style={styles.groupWrapper}>
           <Text style={styles.groupOverline}>CẬP NHẬT ỨNG DỤNG (EXPO EAS)</Text>
-          <View style={styles.groupedCardPad}>
-            <GardenSprouts variant="minimal" />
+          <GardenCard contentStyle={styles.otaCardPad}>
             <View style={styles.updateInfoBox}>
               <View style={styles.updateInfoRow}>
                 <Text style={styles.updateInfoLabel}>Phiên bản Runtime</Text>
                 <Text style={styles.updateInfoValue}>
-                  {Updates.runtimeVersion || '1.0.0'} ({Updates.channel || 'preview'})
+                  {Updates.runtimeVersion || APP_VERSION} ({Updates.channel || 'preview'})
                 </Text>
               </View>
               <View style={styles.updateInfoRow}>
@@ -450,47 +464,32 @@ export default function SettingsScreen() {
             ) : null}
 
             <View style={styles.updateButtonsRow}>
-              <Pressable
-                style={({ pressed }) => [
-                  styles.checkUpdateBtn,
-                  pressed && { opacity: 0.85 },
-                ]}
+              <GardenButton
+                variant="primary"
+                sproutAlign="left"
+                icon="cloud-download-outline"
+                label={isCheckingUpdate ? 'Đang kiểm tra...' : 'Kiểm tra cập nhật'}
+                loading={isCheckingUpdate}
                 onPress={handleCheckAndApplyUpdate}
-                disabled={isCheckingUpdate}
-              >
-                <GardenSprouts variant="chip" align="left" />
-                {isCheckingUpdate ? (
-                  <ActivityIndicator size="small" color={colors.onPrimary} />
-                ) : (
-                  <Ionicons
-                    name="cloud-download-outline"
-                    size={18}
-                    color={colors.onPrimary}
-                  />
-                )}
-                <Text style={styles.checkUpdateBtnText}>
-                  {isCheckingUpdate ? 'Đang kiểm tra...' : 'Kiểm tra cập nhật'}
-                </Text>
-              </Pressable>
+                style={{ flex: 2, borderRadius: Radius.md }}
+              />
 
-              <Pressable
-                style={({ pressed }) => [
-                  styles.historyUpdateBtn,
-                  pressed && { opacity: 0.78 },
-                ]}
+              <GardenButton
+                variant="secondary"
+                sproutAlign="right"
+                icon="list-outline"
+                label="Lịch sử"
                 onPress={() => setShowUpdateModal(true)}
-              >
-                <GardenSprouts variant="chip" align="right" />
-                <Ionicons name="list-outline" size={18} color={colors.primary} />
-                <Text style={styles.historyUpdateBtnText}>Lịch sử</Text>
-              </Pressable>
+                style={{ flex: 1, borderRadius: Radius.md }}
+                textStyle={{ fontSize: 13 }}
+              />
             </View>
-          </View>
+          </GardenCard>
         </View>
 
         {/* App Info Footer */}
         <View style={styles.appInfoSection}>
-          <Text style={styles.appName}>Sổ Chi Tiêu v1.0.0</Text>
+          <Text style={styles.appName}>Sổ Chi Tiêu {APP_VERSION_LABEL}</Text>
           <Text style={styles.appDetails}>
             Lưu trữ cục bộ an toàn • Hỗ trợ OTA qua Expo EAS
           </Text>
@@ -555,22 +554,9 @@ const createStyles = (colors: ThemeColors) =>
       color: colors.textMuted,
       paddingHorizontal: Spacing.xs,
     },
-    groupedCard: {
-      backgroundColor: colors.surface,
-      borderRadius: Radius.xl,
-      borderWidth: 1,
-      borderColor: colors.border,
-      overflow: 'hidden',
-      ...Shadows.card,
-    },
-    groupedCardPad: {
-      backgroundColor: colors.surface,
-      borderRadius: Radius.xl,
-      borderWidth: 1,
-      borderColor: colors.border,
+    otaCardPad: {
       padding: Spacing.base,
       gap: Spacing.md,
-      ...Shadows.card,
     },
     rowIconBox: {
       width: 38,
@@ -615,33 +601,6 @@ const createStyles = (colors: ThemeColors) =>
       alignItems: 'center',
       gap: Spacing.md,
     },
-    windowPills: {
-      flexDirection: 'row',
-      gap: Spacing.sm,
-    },
-    windowPill: {
-      flex: 1,
-      minHeight: TouchTarget.minSize - 4,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: colors.surfaceSecondary,
-      borderRadius: Radius.md,
-      borderWidth: 1,
-      borderColor: colors.border,
-    },
-    windowPillActive: {
-      backgroundColor: colors.primarySoft,
-      borderColor: colors.primary,
-    },
-    windowPillText: {
-      color: colors.textSecondary,
-      fontSize: 13,
-      fontWeight: '600',
-    },
-    windowPillTextActive: {
-      color: colors.primary,
-      fontWeight: '700',
-    },
     updateInfoBox: {
       backgroundColor: colors.surfaceSecondary,
       borderRadius: Radius.lg,
@@ -675,38 +634,6 @@ const createStyles = (colors: ThemeColors) =>
     updateButtonsRow: {
       flexDirection: 'row',
       gap: Spacing.sm,
-    },
-    checkUpdateBtn: {
-      flex: 2,
-      minHeight: TouchTarget.minSize,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: colors.primary,
-      borderRadius: Radius.md,
-      gap: 6,
-    },
-    checkUpdateBtnText: {
-      color: colors.onPrimary,
-      fontSize: 14,
-      fontWeight: '700',
-    },
-    historyUpdateBtn: {
-      flex: 1,
-      minHeight: TouchTarget.minSize,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: colors.primarySoft,
-      borderRadius: Radius.md,
-      borderWidth: 1,
-      borderColor: colors.primaryBorder,
-      gap: 6,
-    },
-    historyUpdateBtnText: {
-      color: colors.primary,
-      fontSize: 13,
-      fontWeight: '700',
     },
     appInfoSection: {
       alignItems: 'center',

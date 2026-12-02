@@ -20,6 +20,7 @@ import { DEFAULT_SETTINGS, SUPPORTED_APPS } from '../constants/defaultData';
 import { getDefaultMonthStartDisplay, getDefaultTodayEndDisplay } from '../utils/formatters';
 import NotificationListener, { RawNotification } from '../../modules/notification-listener/src/NotificationListenerModule';
 import { Toast, ToastData } from '../components/Toast';
+import { ThemeModeContext } from '../constants/theme';
 
 export interface SyncNotificationsOptions {
   forceRescan?: boolean;
@@ -1106,8 +1107,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         showToast,
       }}
     >
-      {children}
-      <Toast toast={toast} onHide={hideToast} />
+      <ThemeModeContext.Provider value={settings.themeMode ?? 'system'}>
+        {children}
+        <Toast toast={toast} onHide={hideToast} />
+      </ThemeModeContext.Provider>
     </AppContext.Provider>
   );
 };

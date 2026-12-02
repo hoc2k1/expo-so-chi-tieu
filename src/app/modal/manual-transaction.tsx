@@ -18,8 +18,7 @@ import {
   KeyboardAwareScrollView,
   KeyboardAwareScrollViewRef,
 } from '../../components/KeyboardAwareScrollView';
-import { GardenSprouts } from '../../components/GardenDecor';
-import { SpringPressable } from '../../components/Motion';
+import { GardenButton } from '../../components/GardenDecor';
 import { TypeSwitcher } from '../../components/ui/TypeSwitcher';
 import { CategoryPickerSection } from '../../components/CategoryPickerSection';
 import { SaveTemplateCheckbox } from '../../components/ui/SaveTemplateCheckbox';
@@ -551,13 +550,14 @@ export default function ManualTransactionModal() {
           )}
         </View>
 
-        <SpringPressable style={styles.saveBtn} onPress={handleSave}>
-          <GardenSprouts variant="chip" align="both" />
-          <Ionicons name="checkmark-circle" size={20} color={colors.onPrimary} />
-          <Text style={styles.saveBtnText}>
-            {editingTx ? 'Cập nhật giao dịch' : 'Lưu giao dịch'}
-          </Text>
-        </SpringPressable>
+        <GardenButton
+          variant="primary"
+          sproutAlign="both"
+          icon="checkmark-circle"
+          label={editingTx ? 'Cập nhật giao dịch' : 'Lưu giao dịch'}
+          onPress={handleSave}
+          style={styles.saveBtn}
+        />
       </KeyboardAwareScrollView>
 
       <DateTimePickerModal

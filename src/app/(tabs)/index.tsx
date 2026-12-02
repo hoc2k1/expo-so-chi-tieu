@@ -16,7 +16,7 @@ import { formatCurrency, formatRelativeTime } from '../../utils/formatters';
 import { useCategoryMap } from '../../hooks/useFilterOptions';
 import { usePullToRefresh } from '../../hooks/usePullToRefresh';
 import { ConfirmModal } from '../../components/ConfirmModal';
-import { GardenSprouts } from '../../components/GardenDecor';
+import { GardenButton, GardenSprouts } from '../../components/GardenDecor';
 import { ChibiCategoryBadge, FadeInUpView, SpringPressable } from '../../components/Motion';
 import { HeroBalanceCard } from '../../components/HeroBalanceCard';
 import { PendingTransactionCard } from '../../components/PendingTransactionCard';
@@ -245,38 +245,35 @@ export default function OverviewScreen() {
       />
 
       <View style={styles.quickActionsRow}>
-        <SpringPressable
-          style={styles.primaryActionBtn}
+        <GardenButton
+          variant="primary"
+          sproutAlign="left"
+          icon="add-circle"
+          label="Thêm giao dịch"
           onPress={() => router.push('/modal/manual-transaction')}
-          accessibilityRole="button"
-        >
-          <GardenSprouts variant="chip" align="left" />
-          <Ionicons name="add-circle" size={20} color={colors.onPrimary} />
-          <Text style={styles.primaryActionText}>Thêm giao dịch</Text>
-        </SpringPressable>
+          style={{ flex: 1, borderRadius: Radius.pill }}
+        />
 
         {Platform.OS === 'android' ? (
-          <SpringPressable
-            style={styles.secondaryActionBtn}
+          <GardenButton
+            variant="outline"
+            sproutAlign="right"
+            icon="sync"
+            label="Đồng bộ"
             onPress={() =>
               syncCachedNotifications({ forceRescan: true, showFeedbackToast: true })
             }
-            accessibilityRole="button"
-          >
-            <GardenSprouts variant="chip" align="right" />
-            <Ionicons name="sync" size={18} color={colors.primary} />
-            <Text style={styles.secondaryActionText}>Đồng bộ</Text>
-          </SpringPressable>
+            style={{ flex: 1, borderRadius: Radius.pill }}
+          />
         ) : (
-          <SpringPressable
-            style={styles.secondaryActionBtn}
+          <GardenButton
+            variant="outline"
+            sproutAlign="right"
+            icon="receipt-outline"
+            label="Sổ giao dịch"
             onPress={() => router.push('/(tabs)/transactions')}
-            accessibilityRole="button"
-          >
-            <GardenSprouts variant="chip" align="right" />
-            <Ionicons name="receipt-outline" size={18} color={colors.primary} />
-            <Text style={styles.secondaryActionText}>Sổ giao dịch</Text>
-          </SpringPressable>
+            style={{ flex: 1, borderRadius: Radius.pill }}
+          />
         )}
       </View>
 

@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Updates from 'expo-updates';
 import { UpdateHistoryItem } from '../models/types';
 import { formatDateTime } from '../utils/formatters';
-import { GardenSprouts } from './GardenDecor';
+import { GardenModalCard } from './GardenDecor';
 import {
   useTheme,
   ThemeColors,
@@ -35,8 +35,7 @@ export const OtaHistoryModal: React.FC<OtaHistoryModalProps> = ({
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
-        <View style={styles.modalCard}>
-          <GardenSprouts variant="modal" />
+        <GardenModalCard style={styles.modalCard}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Lịch sử cập nhật OTA</Text>
             <Pressable
@@ -104,7 +103,7 @@ export const OtaHistoryModal: React.FC<OtaHistoryModalProps> = ({
             <Ionicons name="refresh" size={16} color={colors.onPrimary} />
             <Text style={styles.modalCheckBtnText}>Kiểm tra bản cập nhật mới</Text>
           </Pressable>
-        </View>
+        </GardenModalCard>
       </View>
     </Modal>
   );

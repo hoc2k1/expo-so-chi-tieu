@@ -12,7 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, ThemeColors } from '../constants/theme';
-import { GardenSprouts } from './GardenDecor';
+import { GardenButton, GardenModalCard } from './GardenDecor';
 
 export interface MultiSelectOption {
   id: string;
@@ -99,8 +99,8 @@ const MultiSelectGridModalContent: React.FC<Omit<MultiSelectGridModalProps, 'vis
 
   return (
     <KeyboardAvoidingView style={styles.overlay} behavior="padding">
-      <SafeAreaView style={styles.sheetContainer} edges={['bottom']}>
-          <GardenSprouts variant="modal" />
+      <GardenModalCard style={styles.sheetContainer}>
+        <SafeAreaView edges={['bottom']} style={{ maxHeight: '100%' }}>
           {/* Header */}
           <View style={styles.header}>
             <View>
@@ -259,17 +259,22 @@ const MultiSelectGridModalContent: React.FC<Omit<MultiSelectGridModalProps, 'vis
               <Text style={styles.resetBtnText}>Mặc định ({allLabel})</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.applyBtn} onPress={handleConfirm}>
-              <GardenSprouts variant="chip" align="right" />
-              <Ionicons name="checkmark-done" size={18} color={colors.onPrimary} />
-              <Text style={styles.applyBtnText}>
-                {isAllSelected
+            <GardenButton
+              variant="primary"
+              sproutAlign="right"
+              icon="checkmark-done"
+              label={
+                isAllSelected
                   ? `Áp dụng (${allLabel})`
-                  : `Áp dụng (${selected.length})`}
-              </Text>
-            </TouchableOpacity>
+                  : `Áp dụng (${selected.length})`
+              }
+              onPress={handleConfirm}
+              style={styles.applyBtn}
+              textStyle={styles.applyBtnText}
+            />
           </View>
         </SafeAreaView>
+      </GardenModalCard>
       </KeyboardAvoidingView>
   );
 };

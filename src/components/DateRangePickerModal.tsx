@@ -11,7 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { parseFlexibleDateTime } from '../utils/formatters';
 import { useTheme, ThemeColors } from '../constants/theme';
-import { GardenSprouts } from './GardenDecor';
+import { GardenButton, GardenModalCard } from './GardenDecor';
 
 interface DateRangePickerModalProps {
   visible: boolean;
@@ -238,8 +238,8 @@ const DateRangePickerModalContent: React.FC<Omit<DateRangePickerModalProps, 'vis
 
   return (
     <View style={styles.overlay}>
-      <SafeAreaView style={styles.sheetContainer} edges={['bottom']}>
-          <GardenSprouts variant="modal" />
+      <GardenModalCard style={styles.sheetContainer}>
+        <SafeAreaView edges={['bottom']} style={{ maxHeight: '100%' }}>
           {/* Header */}
           <View style={styles.header}>
             <View>
@@ -397,13 +397,18 @@ const DateRangePickerModalContent: React.FC<Omit<DateRangePickerModalProps, 'vis
               <Text style={styles.cancelBtnText}>Đóng</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.applyBtn} onPress={handleApply}>
-              <GardenSprouts variant="chip" align="right" />
-              <Ionicons name="checkmark-done" size={18} color={colors.onPrimary} />
-              <Text style={styles.applyBtnText}>Áp dụng khoảng ngày</Text>
-            </TouchableOpacity>
+            <GardenButton
+              variant="primary"
+              sproutAlign="right"
+              icon="checkmark-done"
+              label="Áp dụng khoảng ngày"
+              onPress={handleApply}
+              style={styles.applyBtn}
+              textStyle={styles.applyBtnText}
+            />
           </View>
         </SafeAreaView>
+      </GardenModalCard>
       </View>
   );
 };

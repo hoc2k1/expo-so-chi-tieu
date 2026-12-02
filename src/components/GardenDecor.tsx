@@ -1,7 +1,18 @@
 import React from 'react';
-import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import {
+  ActivityIndicator,
+  PressableProps,
+  StyleProp,
+  StyleSheet,
+  Text,
+  TextStyle,
+  View,
+  ViewStyle,
+} from 'react-native';
 import LottieView from 'lottie-react-native';
-import { Radius, Shadows, useTheme } from '../constants/theme';
+import { Ionicons } from '@expo/vector-icons';
+import { Radius, Shadows, Spacing, TouchTarget, useTheme } from '../constants/theme';
+import { SpringPressable } from './Motion';
 
 const SPROUT_TOP_SOURCE = require('../../assets/lottie/json/sprout_top.json');
 const GRASS_LEFT_SOURCE = require('../../assets/lottie/json/grass-left.json');
@@ -98,7 +109,7 @@ export const GardenSprouts: React.FC<GardenSproutsProps> = ({
   if (variant === 'minimal') {
     return (
       <View style={[StyleSheet.absoluteFill, styles.layer, { opacity: lottieOpacity }]} pointerEvents="none">
-        <View style={styles.topLeftSprout}>
+        <View style={styles.inputTopLeftSprout}>
           <LottieView
             source={SPROUT_TOP_SOURCE}
             autoPlay
@@ -176,6 +187,7 @@ interface GardenBoxProps {
   children: React.ReactNode;
   variant?: GardenVariant;
   align?: 'left' | 'right' | 'both';
+  tone?: 'hero' | 'surface' | 'grouped';
   style?: StyleProp<ViewStyle>;
   contentStyle?: StyleProp<ViewStyle>;
 }
@@ -188,10 +200,12 @@ export const GardenBox: React.FC<GardenBoxProps> = ({
   children,
   variant = 'card',
   align,
+  tone = 'hero',
   style,
   contentStyle,
 }) => {
   const { colors, isDark } = useTheme();
+  const useSurface = variant === 'input' || tone !== 'hero';
 
   return (
     <View style={[styles.outerWrap, style]}>
@@ -199,9 +213,12 @@ export const GardenBox: React.FC<GardenBoxProps> = ({
         style={[
           styles.box,
           {
-            backgroundColor: variant === 'input' ? colors.surface : colors.heroBackground,
-            borderColor: isDark ? colors.heroBorder : '#A8CC83',
+            backgroundColor: useSurface ? colors.surface : colors.heroBackground,
+            borderColor:
+              tone === 'hero' ? (isDark ? colors.heroBorder : '#A8CC83') : colors.border,
+            borderWidth: tone === 'hero' ? 1.5 : 1,
             borderRadius: variant === 'input' ? Radius.xxl : Radius.xl,
+            overflow: tone === 'grouped' ? 'hidden' : 'visible',
           },
           Shadows.card,
           contentStyle,
@@ -210,6 +227,122 @@ export const GardenBox: React.FC<GardenBoxProps> = ({
         {children}
       </View>
       <GardenSprouts variant={variant} align={align} />
+    </View>
+  );
+};
+
+export const GardenCard: React.FC<Omit<GardenBoxProps, 'tone'> & { tone?: 'hero' | 'surface' | 'grouped' }> = ({
+  variant = 'minimal',
+  tone = 'surface',
+  ...props
+}) => <GardenBox variant={variant} tone={tone} {...props} />;
+
+interface GardenButtonProps extends Omit<PressableProps, 'style' | 'children'> {
+  variant?: 'primary' | 'secondary' | 'outline' | 'danger';
+  sproutAlign?: 'left' | 'right' | 'both' | 'none';
+  icon?: keyof typeof Ionicons.glyphMap;
+  label?: string;
+  loading?: boolean;
+  style?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
+  children?: React.ReactNode;
+}
+
+/**
+ * Shared Nature UI button with SpringPressable motion and aligned top-border Lottie sprout.
+ */
+export const GardenButton: React.FC<GardenButtonProps> = ({
+  variant = 'primary',
+  sproutAlign = 'right',
+  icon,
+  label,
+  loading = false,
+  disabled,
+  style,
+  textStyle,
+  children,
+  ...rest
+}) => {
+  const { colors } = useTheme();
+
+  const bgColor =
+    variant === 'primary'
+      ? colors.primary
+      : variant === 'danger'
+        ? colors.expense
+        : variant === 'secondary'
+          ? colors.primarySoft
+          : colors.surface;
+
+  const borderColor =
+    variant === 'secondary'
+      ? colors.primaryBorder
+      : variant === 'outline'
+        ? colors.border
+        : 'transparent';
+
+  const fgColor =
+    variant === 'primary' || variant === 'danger'
+      ? colors.onPrimary
+      : variant === 'secondary'
+        ? colors.primary
+        : colors.text;
+
+  return (
+    <SpringPressable
+      disabled={disabled || loading}
+      accessibilityRole="button"
+      style={[
+        styles.buttonBase,
+        {
+          backgroundColor: bgColor,
+          borderColor,
+          borderWidth: variant === 'secondary' || variant === 'outline' ? 1 : 0,
+          opacity: disabled ? 0.6 : 1,
+        },
+        style,
+      ]}
+      {...rest}
+    >
+      {sproutAlign !== 'none' && <GardenSprouts variant="chip" align={sproutAlign} />}
+      {children ?? (
+        <>
+          {loading ? (
+            <ActivityIndicator size="small" color={fgColor} />
+          ) : (
+            icon && <Ionicons name={icon} size={18} color={fgColor} />
+          )}
+          {label ? (
+            <Text style={[styles.buttonText, { color: fgColor }, textStyle]} numberOfLines={1}>
+              {label}
+            </Text>
+          ) : null}
+        </>
+      )}
+    </SpringPressable>
+  );
+};
+
+interface GardenModalCardProps {
+  children: React.ReactNode;
+  style?: StyleProp<ViewStyle>;
+}
+
+/**
+ * Shared modal/bottom-sheet container with consistent top-border Lottie sprouts.
+ */
+export const GardenModalCard: React.FC<GardenModalCardProps> = ({ children, style }) => {
+  const { colors } = useTheme();
+  return (
+    <View
+      style={[
+        styles.modalCard,
+        { backgroundColor: colors.surface, borderColor: colors.border },
+        style,
+      ]}
+    >
+      <GardenSprouts variant="modal" />
+      {children}
     </View>
   );
 };
@@ -261,21 +394,41 @@ const styles = StyleSheet.create({
     height: 16,
   },
 
-  // Positions
+  modalCard: {
+    position: 'relative',
+    overflow: 'visible',
+    borderWidth: 1,
+  },
+  buttonBase: {
+    position: 'relative',
+    overflow: 'visible',
+    minHeight: TouchTarget.minSize,
+    borderRadius: Radius.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.base,
+    gap: Spacing.xs + 2,
+  },
+  buttonText: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  // Positions — anchored flush on the border so stems never float above it
   topLeftSprout: {
     position: 'absolute',
-    top: -22,
+    top: -21,
     left: 18,
   },
   inputTopLeftSprout: {
     position: 'absolute',
-    top: -18,
-    left: 18,
+    top: -17,
+    left: 20,
   },
   topRightGrass: {
     position: 'absolute',
-    top: -18,
-    right: 14,
+    top: -17,
+    right: 16,
   },
   bottomLeftGrass: {
     position: 'absolute',
@@ -291,29 +444,29 @@ const styles = StyleSheet.create({
   // Modal / Bottom-sheet top-border lush arrangement
   modalTopLeftGrass: {
     position: 'absolute',
-    top: -36,
-    left: 10,
+    top: -34,
+    left: 14,
   },
   modalTopCenterSprout: {
     position: 'absolute',
-    top: -22,
+    top: -21,
     left: '44%',
   },
   modalTopRightGrass: {
     position: 'absolute',
-    top: -22,
-    right: 12,
+    top: -20,
+    right: 14,
   },
 
-  // Compact chip / filter / button top-border sprouts
+  // Compact chip / filter / button top-border sprouts (inset past corner radius)
   chipTopLeft: {
     position: 'absolute',
-    top: -13,
-    left: 10,
+    top: -12,
+    left: 16,
   },
   chipTopRight: {
     position: 'absolute',
-    top: -13,
-    right: 10,
+    top: -12,
+    right: 16,
   },
 });

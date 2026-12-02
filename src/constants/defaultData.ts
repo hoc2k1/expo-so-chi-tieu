@@ -345,5 +345,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   duplicateWindowMinutes: 3,
   hardDuplicateWindowMinutes: 5,
   autoCategorizeEnabled: true,
+  themeMode: 'system',
   updateHistory: [],
 };

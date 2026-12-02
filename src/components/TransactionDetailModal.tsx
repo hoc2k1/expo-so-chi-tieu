@@ -9,7 +9,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { Transaction } from '../models/types';
 import { formatCurrency, formatDate, formatTime } from '../utils/formatters';
-import { GardenSprouts } from './GardenDecor';
+import { GardenModalCard } from './GardenDecor';
 import {
   useTheme,
   ThemeColors,
@@ -42,8 +42,7 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
-        <View style={styles.detailCard}>
-          <GardenSprouts variant="modal" />
+        <GardenModalCard style={styles.detailCard}>
           <View style={styles.detailHeader}>
             <Text style={styles.detailTitle}>Chi tiết giao dịch</Text>
             <Pressable
@@ -130,7 +129,7 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
               <Text style={styles.detailDeleteText}>Xóa</Text>
             </Pressable>
           </View>
-        </View>
+        </GardenModalCard>
       </View>
     </Modal>
   );

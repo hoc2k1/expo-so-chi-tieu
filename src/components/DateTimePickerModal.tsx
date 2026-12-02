@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { GardenSprouts } from './GardenDecor';
+import { GardenModalCard } from './GardenDecor';
 import {
   useTheme,
   ThemeColors,
@@ -123,8 +123,7 @@ const DateTimePickerContent: React.FC<Omit<DateTimePickerModalProps, 'visible'>>
 
   return (
     <View style={styles.overlay}>
-      <View style={styles.card}>
-        <GardenSprouts variant="modal" />
+      <GardenModalCard style={styles.card}>
         <View style={styles.header}>
           <Text style={styles.title}>Chọn ngày & giờ</Text>
           <Pressable
@@ -297,7 +296,7 @@ const DateTimePickerContent: React.FC<Omit<DateTimePickerModalProps, 'visible'>>
             <Text style={styles.confirmBtnText}>Xác nhận</Text>
           </Pressable>
         </View>
-      </View>
+      </GardenModalCard>
     </View>
   );
 };

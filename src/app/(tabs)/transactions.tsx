@@ -24,8 +24,8 @@ import { usePullToRefresh } from '../../hooks/usePullToRefresh';
 import { MultiSelectGridModal } from '../../components/MultiSelectGridModal';
 import { DateRangePickerModal } from '../../components/DateRangePickerModal';
 import { ConfirmModal } from '../../components/ConfirmModal';
-import { GardenBox, GardenSprouts } from '../../components/GardenDecor';
-import { ChibiCategoryBadge, FadeInUpView, SpringPressable } from '../../components/Motion';
+import { GardenBox, GardenButton, GardenSprouts } from '../../components/GardenDecor';
+import { ChibiCategoryBadge, FadeInUpView } from '../../components/Motion';
 import { TransactionDetailModal } from '../../components/TransactionDetailModal';
 import { EmptyState } from '../../components/ui/EmptyState';
 import {
@@ -186,15 +186,14 @@ export default function TransactionsScreen() {
           )}
         </GardenBox>
 
-        <SpringPressable
-          style={styles.addBtn}
+        <GardenButton
+          variant="primary"
+          sproutAlign="right"
+          icon="add"
+          label="Thêm"
           onPress={() => router.push('/modal/manual-transaction')}
-          accessibilityRole="button"
-        >
-          <GardenSprouts variant="chip" align="right" />
-          <Ionicons name="add" size={20} color={colors.onPrimary} />
-          <Text style={styles.addBtnText}>Thêm</Text>
-        </SpringPressable>
+          style={{ paddingHorizontal: Spacing.md, borderRadius: Radius.md }}
+        />
       </View>
 
       {/* Filter Controls */}

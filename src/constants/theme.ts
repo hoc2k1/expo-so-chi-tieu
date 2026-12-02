@@ -1,4 +1,6 @@
+import { createContext, useContext } from 'react';
 import { Platform, useColorScheme } from 'react-native';
+import { ThemeMode } from '../models/types';
 
 /**
  * Layer 1: Primitive Design Tokens — Nature UI Minimalist (Strawberry Garden)
@@ -331,15 +333,20 @@ export const Shadows = {
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
 
+export const ThemeModeContext = createContext<ThemeMode>('system');
+
 /**
- * Hook to access current theme tokens based on system Light/Dark preference.
+ * Hook to access current theme tokens based on user preference or system Light/Dark mode.
  */
 export function useTheme() {
   const scheme = useColorScheme();
-  const isDark = scheme === 'dark';
+  const themeMode = useContext(ThemeModeContext);
+  const isDark =
+    themeMode === 'dark' || (themeMode === 'system' && scheme === 'dark');
   const colors = isDark ? Colors.dark : Colors.light;
   return {
     colorScheme: isDark ? ('dark' as const) : ('light' as const),
+    themeMode,
     isDark,
     colors,
     spacing: Spacing,

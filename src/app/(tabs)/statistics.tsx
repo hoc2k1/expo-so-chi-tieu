@@ -22,7 +22,7 @@ import { usePullToRefresh } from '../../hooks/usePullToRefresh';
 import { PieChartSvg } from '../../components/PieChartSvg';
 import { DateRangePickerModal } from '../../components/DateRangePickerModal';
 import { MultiSelectGridModal } from '../../components/MultiSelectGridModal';
-import { GardenSprouts } from '../../components/GardenDecor';
+import { GardenCard } from '../../components/GardenDecor';
 import { ChibiCategoryBadge, FadeInUpView } from '../../components/Motion';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { TypeSwitcher } from '../../components/ui/TypeSwitcher';
@@ -160,13 +160,7 @@ export default function StatisticsScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-        refreshControl={refreshControl}
-      >
-        <FadeInUpView triggerKey={refreshKey} style={{ gap: Spacing.md }}>
+      <View style={styles.stickyFilterContainer}>
         <TimeRangeBar
           value={timeRange}
           onChange={setTimeRange}
@@ -195,45 +189,28 @@ export default function StatisticsScreen() {
           onClearCategories={() => setSelectedCategoryIds([])}
           onClearSources={() => setSelectedSources([])}
         />
+      </View>
 
-        {/* Summary Cards */}
-        <View style={styles.summaryContainer}>
-          <View style={styles.summaryCard}>
-            <GardenSprouts variant="chip" align="left" />
-            <View style={styles.summaryLabelRow}>
-              <View style={[styles.summaryDot, { backgroundColor: colors.income }]} />
-              <Text style={styles.summaryLabel}>Tổng Thu</Text>
-            </View>
-            <Text style={[styles.summaryValue, { color: colors.income }]} numberOfLines={1}>
-              +{formatCurrency(totalIncome)}
-            </Text>
-          </View>
-
-          <View style={styles.summaryCard}>
-            <GardenSprouts variant="chip" align="right" />
-            <View style={styles.summaryLabelRow}>
-              <View style={[styles.summaryDot, { backgroundColor: colors.expense }]} />
-              <Text style={styles.summaryLabel}>Tổng Chi</Text>
-            </View>
-            <Text style={[styles.summaryValue, { color: colors.expense }]} numberOfLines={1}>
-              -{formatCurrency(totalExpense)}
-            </Text>
-          </View>
-
-          <View style={[styles.summaryCard, styles.balanceCard]}>
-            <GardenSprouts variant="minimal" />
-            <Text style={styles.summaryLabel}>Chênh lệch (Số dư ròng)</Text>
-            <Text
-              style={[
-                styles.balanceValue,
-                { color: balanceDiff >= 0 ? colors.income : colors.expense },
-              ]}
-            >
-              {balanceDiff >= 0 ? '+' : '-'}
-              {formatCurrency(balanceDiff)}
-            </Text>
-          </View>
-        </View>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        refreshControl={refreshControl}
+      >
+        <FadeInUpView triggerKey={refreshKey} style={{ gap: Spacing.md }}>
+        {/* Net Balance Card */}
+        <GardenCard contentStyle={styles.balanceCard}>
+          <Text style={styles.summaryLabel}>Chênh lệch (Số dư ròng)</Text>
+          <Text
+            style={[
+              styles.balanceValue,
+              { color: balanceDiff >= 0 ? colors.income : colors.expense },
+            ]}
+          >
+            {balanceDiff >= 0 ? '+' : '-'}
+            {formatCurrency(balanceDiff)}
+          </Text>
+        </GardenCard>
 
         <TypeSwitcher
           value={activeType}
@@ -245,8 +222,7 @@ export default function StatisticsScreen() {
 
         {/* Donut Chart Card */}
         {categoryBreakdown.length > 0 && (
-          <View style={styles.pieContainer}>
-            <GardenSprouts variant="card" />
+          <GardenCard variant="card" contentStyle={styles.pieContainer}>
             <Text style={styles.pieTitle}>
               Phân bổ {activeType === 'expense' ? 'Chi tiêu' : 'Thu nhập'} theo danh mục
             </Text>
@@ -256,7 +232,7 @@ export default function StatisticsScreen() {
               centerLabel={activeType === 'expense' ? 'Tổng chi' : 'Tổng thu'}
               onPressSlice={(categoryId) => handleDrillDown(categoryId)}
             />
-          </View>
+          </GardenCard>
         )}
 
         {/* Ranked Categories Breakdown */}
@@ -378,6 +354,16 @@ const createStyles = (colors: ThemeColors) =>
       flex: 1,
       backgroundColor: colors.background,
     },
+    stickyFilterContainer: {
+      backgroundColor: colors.background,
+      paddingHorizontal: Spacing.base,
+      paddingTop: Spacing.md,
+      paddingBottom: Spacing.sm,
+      gap: Spacing.md,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.divider,
+      zIndex: 10,
+    },
     scrollView: {
       flex: 1,
     },
@@ -386,60 +372,25 @@ const createStyles = (colors: ThemeColors) =>
       paddingBottom: Spacing.xxxl,
       gap: Spacing.md,
     },
-    summaryContainer: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: Spacing.sm,
-    },
-    summaryCard: {
-      flex: 1,
-      minWidth: '47%',
-      backgroundColor: colors.surface,
+    balanceCard: {
       padding: Spacing.md,
       borderRadius: Radius.lg,
-      borderWidth: 1,
-      borderColor: colors.border,
-      gap: Spacing.xs,
-      ...Shadows.card,
-    },
-    summaryLabelRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-    },
-    summaryDot: {
-      width: 8,
-      height: 8,
-      borderRadius: 4,
-    },
-    balanceCard: {
-      width: '100%',
-      minWidth: '100%',
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      paddingVertical: Spacing.md,
     },
     summaryLabel: {
       color: colors.textSecondary,
       fontSize: 12,
       fontWeight: '600',
     },
-    summaryValue: {
-      ...Typography.amountMd,
-    },
     balanceValue: {
       ...Typography.amountLg,
       fontSize: 18,
     },
     pieContainer: {
-      backgroundColor: colors.surface,
-      borderRadius: Radius.xl,
       padding: Spacing.base,
-      borderWidth: 1,
-      borderColor: colors.border,
       alignItems: 'center',
-      ...Shadows.card,
     },
     pieTitle: {
       color: colors.text,

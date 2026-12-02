@@ -13,7 +13,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { Category, SavedNote, TransactionType } from '../models/types';
 import { useTheme, ThemeColors } from '../constants/theme';
-import { GardenSprouts } from './GardenDecor';
+import { GardenButton, GardenModalCard } from './GardenDecor';
 
 export const CATEGORY_COLOR_PALETTE = [
   '#EF4444',
@@ -164,8 +164,7 @@ const CategoryNoteFormContent: React.FC<
   };
 
   return (
-    <View style={styles.card}>
-      <GardenSprouts variant="modal" />
+    <GardenModalCard style={styles.card}>
       {/* Header with Title & Close button */}
       <View style={styles.header}>
         <Text style={styles.title}>{title}</Text>
@@ -378,23 +377,18 @@ const CategoryNoteFormContent: React.FC<
         <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
           <Text style={styles.cancelBtnText}>Hủy</Text>
         </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.saveBtn, isEditing && styles.saveBtnEdit]}
+        <GardenButton
+          variant="primary"
+          sproutAlign="right"
+          icon={isEditing ? 'checkmark' : 'add'}
+          label={isEditing ? 'Lưu thay đổi' : 'Thêm mới'}
           onPress={handleSubmit}
           disabled={isSaving}
-        >
-          <GardenSprouts variant="chip" align="right" />
-          <Ionicons
-            name={isEditing ? 'checkmark' : 'add'}
-            size={18}
-            color={colors.onPrimary}
-          />
-          <Text style={styles.saveBtnText}>
-            {isEditing ? 'Lưu thay đổi' : 'Thêm mới'}
-          </Text>
-        </TouchableOpacity>
+          style={[styles.saveBtn, isEditing && styles.saveBtnEdit]}
+          textStyle={styles.saveBtnText}
+        />
       </View>
-    </View>
+    </GardenModalCard>
   );
 };
 

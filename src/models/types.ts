@@ -1,5 +1,7 @@
 export type TransactionType = 'income' | 'expense';
 
+export type ThemeMode = 'system' | 'light' | 'dark';
+
 export type TimeRangePreset = 'all' | 'today' | 'week' | 'month' | 'year' | 'custom';
 
 export interface Category {
@@ -82,6 +84,7 @@ export interface AppSettings {
   duplicateWindowMinutes: number; // default: 3
   hardDuplicateWindowMinutes: number; // default: 5
   autoCategorizeEnabled: boolean;
+  themeMode?: ThemeMode;
   updateHistory?: UpdateHistoryItem[];
 }
 

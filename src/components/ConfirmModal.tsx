@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, ThemeColors, Radius, Spacing, Typography, TouchTarget } from '../constants/theme';
-import { GardenSprouts } from './GardenDecor';
+import { GardenButton, GardenModalCard } from './GardenDecor';
 
 export interface ConfirmModalProps {
   visible: boolean;
@@ -77,8 +77,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
       <TouchableWithoutFeedback onPress={handleClose}>
         <View style={styles.overlay}>
           <TouchableWithoutFeedback>
-            <View style={styles.card}>
-              <GardenSprouts variant="modal" />
+            <GardenModalCard style={styles.card}>
               <View style={[styles.iconBadge, { backgroundColor: badgeBg }]}>
                 <Ionicons name={iconName} size={28} color={iconColor} />
               </View>
@@ -97,21 +96,20 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
                   </Pressable>
                 )}
 
-                <Pressable
-                  style={({ pressed }) => [
+                <GardenButton
+                  variant={type === 'danger' ? 'danger' : 'primary'}
+                  sproutAlign="right"
+                  label={confirmText}
+                  onPress={onConfirm}
+                  style={[
                     styles.confirmBtn,
                     { backgroundColor: confirmBtnBg },
                     singleButton && { flex: 1 },
-                    pressed && { opacity: 0.85 },
                   ]}
-                  onPress={onConfirm}
-                  accessibilityRole="button"
-                >
-                  <GardenSprouts variant="chip" align="right" />
-                  <Text style={styles.confirmBtnText}>{confirmText}</Text>
-                </Pressable>
+                  textStyle={styles.confirmBtnText}
+                />
               </View>
-            </View>
+            </GardenModalCard>
           </TouchableWithoutFeedback>
         </View>
       </TouchableWithoutFeedback>

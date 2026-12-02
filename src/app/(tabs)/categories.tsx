@@ -14,8 +14,8 @@ import { Category, SavedNote, TransactionType } from '../../models/types';
 import { CategoryNoteFormModal } from '../../components/CategoryNoteFormModal';
 import { DraggableReorderList } from '../../components/DraggableReorderList';
 import { ConfirmModal } from '../../components/ConfirmModal';
-import { ChibiCategoryBadge, FadeInUpView, SpringPressable } from '../../components/Motion';
-import { GardenSprouts } from '../../components/GardenDecor';
+import { ChibiCategoryBadge, FadeInUpView } from '../../components/Motion';
+import { GardenButton, GardenCard, GardenSprouts } from '../../components/GardenDecor';
 import { TypeSwitcher } from '../../components/ui/TypeSwitcher';
 import { RowActionButtons } from '../../components/ui/RowActionButtons';
 import { SettingRow } from '../../components/ui/SettingRow';
@@ -25,7 +25,6 @@ import {
   Spacing,
   Radius,
   Typography,
-  TouchTarget,
   Shadows,
 } from '../../constants/theme';
 
@@ -213,11 +212,14 @@ export default function CategoriesManageScreen() {
           </Pressable>
         </View>
 
-        <SpringPressable style={styles.addBtn} onPress={openAddModal}>
-          <GardenSprouts variant="chip" align="right" />
-          <Ionicons name="add" size={18} color={colors.onPrimary} />
-          <Text style={styles.addBtnText}>Thêm</Text>
-        </SpringPressable>
+        <GardenButton
+          variant="primary"
+          sproutAlign="right"
+          icon="add"
+          label="Thêm"
+          onPress={openAddModal}
+          style={{ paddingHorizontal: Spacing.md }}
+        />
       </View>
 
       <ScrollView
@@ -236,8 +238,7 @@ export default function CategoriesManageScreen() {
               incomeLabel={`Thu nhập (${incomeCount})`}
             />
 
-            <View style={styles.groupedCard}>
-              <GardenSprouts variant="minimal" />
+            <GardenCard contentStyle={styles.groupedCard}>
               <View style={styles.sectionHeaderRow}>
                 <Text style={styles.sectionTitle}>
                   Danh sách phân loại ({filteredCategories.length})
@@ -278,11 +279,10 @@ export default function CategoriesManageScreen() {
                   )}
                 />
               )}
-            </View>
+            </GardenCard>
           </>
         ) : (
-          <View style={styles.groupedCard}>
-            <GardenSprouts variant="minimal" />
+          <GardenCard contentStyle={styles.groupedCard}>
             <View style={styles.sectionHeaderRow}>
               <Text style={styles.sectionTitle}>
                 Danh sách Ghi chú mẫu ({notes.length})
@@ -332,15 +332,13 @@ export default function CategoriesManageScreen() {
                 }}
               />
             )}
-          </View>
+          </GardenCard>
         )}
 
         {/* Grouped Automation Tools Card */}
         <View style={styles.groupedSection}>
           <Text style={styles.groupOverline}>CÔNG CỤ PHÂN LOẠI TỰ ĐỘNG</Text>
-          <View style={{ position: 'relative', overflow: 'visible' }}>
-            <GardenSprouts variant="minimal" />
-            <View style={styles.groupedCardCompact}>
+          <GardenCard tone="grouped">
               <SettingRow
                 icon="flash"
                 iconColor={colors.warning}
@@ -358,8 +356,7 @@ export default function CategoriesManageScreen() {
                 showChevron
                 isLast
               />
-            </View>
-          </View>
+          </GardenCard>
         </View>
         </FadeInUpView>
       </ScrollView>
@@ -441,21 +438,6 @@ const createStyles = (colors: ThemeColors) =>
     },
     segmentTextActive: {
       color: colors.onPrimary,
-      fontWeight: '700',
-    },
-    addBtn: {
-      minHeight: TouchTarget.minSize,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: colors.primary,
-      paddingHorizontal: Spacing.base,
-      borderRadius: Radius.md,
-      gap: Spacing.xs,
-    },
-    addBtnText: {
-      color: colors.onPrimary,
-      fontSize: 14,
       fontWeight: '700',
     },
     scrollView: {

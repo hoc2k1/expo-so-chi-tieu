@@ -15,8 +15,7 @@ import {
   KeyboardAwareScrollView,
   KeyboardAwareScrollViewRef,
 } from '../../components/KeyboardAwareScrollView';
-import { GardenSprouts } from '../../components/GardenDecor';
-import { SpringPressable } from '../../components/Motion';
+import { GardenButton } from '../../components/GardenDecor';
 import { CategoryPickerSection } from '../../components/CategoryPickerSection';
 import { SaveTemplateCheckbox } from '../../components/ui/SaveTemplateCheckbox';
 import {
@@ -294,15 +293,18 @@ export default function ClassifyModal() {
           )}
         </View>
 
-        <SpringPressable style={styles.saveBtn} onPress={handleSave}>
-          <GardenSprouts variant="chip" align="both" />
-          <Ionicons name="checkmark-circle" size={20} color={colors.onPrimary} />
-          <Text style={styles.saveBtnText}>
-            {isBatch
+        <GardenButton
+          variant="primary"
+          sproutAlign="both"
+          icon="checkmark-circle"
+          label={
+            isBatch
               ? `Xác nhận phân loại ${batchIdList.length} giao dịch`
-              : 'Lưu giao dịch'}
-          </Text>
-        </SpringPressable>
+              : 'Lưu giao dịch'
+          }
+          onPress={handleSave}
+          style={styles.saveBtn}
+        />
       </KeyboardAwareScrollView>
     </SafeAreaView>
   );
