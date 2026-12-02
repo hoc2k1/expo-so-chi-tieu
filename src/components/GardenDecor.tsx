@@ -76,11 +76,11 @@ export const BotanicalBackground: React.FC = () => {
           opacity={leafOpacity}
         />
         <Path
-          d="M352 465 L355 472 L362 475 L355 478 L352 485 L349 478 L342 475 L349 472 Z"
+          d="M364 595 L366 600 L371 602 L366 604 L364 609 L362 604 L357 602 L362 600 Z"
           fill={colors.backdropSparkle}
-          opacity={isDark ? 0.42 : 0.55}
+          opacity={isDark ? 0.24 : 0.42}
         />
-        <Circle cx="34" cy="492" r="3" fill={colors.backdropSparkle} opacity={isDark ? 0.32 : 0.45} />
+        <Circle cx="26" cy="542" r="2.5" fill={colors.backdropSparkle} opacity={isDark ? 0.22 : 0.36} />
 
         {/* Gentle rolling hills at bottom behind tab bar */}
         <Path

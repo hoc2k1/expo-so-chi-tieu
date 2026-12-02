@@ -22,6 +22,7 @@ interface EmptyStateProps {
   ctaIcon?: keyof typeof Ionicons.glyphMap;
   onCtaPress?: () => void;
   compact?: boolean;
+  plain?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -34,21 +35,30 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   ctaIcon = 'add',
   onCtaPress,
   compact = false,
+  plain = false,
   style,
 }) => {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   if (compact) {
-    return (
-      <GardenBox variant="minimal" style={style} contentStyle={styles.compactContainer}>
-        <ChibiStrawberry size={54} mood={mood} showGroundShadow={false} />
+    const compactInner = (
+      <View style={[styles.compactInner, plain && styles.compactPlain, plain && style]}>
+        <ChibiStrawberry size={52} mood={mood} showGroundShadow={false} />
         <View style={styles.compactTexts}>
           <Text style={styles.compactTitle}>{title}</Text>
           <Text style={styles.compactSubtitle} numberOfLines={2}>
             {subtitle}
           </Text>
         </View>
+      </View>
+    );
+
+    if (plain) return compactInner;
+
+    return (
+      <GardenBox variant="minimal" style={style} contentStyle={styles.compactContainer}>
+        {compactInner}
       </GardenBox>
     );
   }
@@ -80,15 +90,23 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: Spacing.lg,
     },
     compactContainer: {
-      flexDirection: 'row',
-      alignItems: 'center',
       backgroundColor: colors.surface,
       borderRadius: Radius.xl,
       borderWidth: 1,
       borderColor: colors.border,
       paddingHorizontal: Spacing.base,
       paddingVertical: Spacing.md,
+    },
+    compactInner: {
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: Spacing.md,
+    },
+    compactPlain: {
+      backgroundColor: colors.surfaceSecondary,
+      borderRadius: Radius.md,
+      paddingHorizontal: Spacing.md,
+      paddingVertical: Spacing.sm + 2,
     },
     compactTexts: {
       flex: 1,

@@ -406,25 +406,46 @@ export default function OverviewScreen() {
         />
       </View>
 
-      {/* Pending Queue Header */}
-      <View style={styles.sectionHeader}>
-        <View style={styles.sectionTitleRow}>
-          <Text style={styles.sectionTitle}>Hàng chờ phân loại</Text>
-          {pendingTransactions.length > 0 && (
-            <View style={styles.countBadge}>
-              <Text style={styles.countBadgeText}>{pendingTransactions.length}</Text>
+      {/* Pending Queue Unified Cluster Card Top */}
+      <View style={styles.pendingCardTop}>
+        <View style={styles.cardHeaderRow}>
+          <View style={styles.cardTitleLeft}>
+            <View
+              style={[
+                styles.miniHeaderIcon,
+                {
+                  backgroundColor:
+                    pendingTransactions.length > 0 ? colors.expenseSoft : colors.primarySoft,
+                },
+              ]}
+            >
+              <Ionicons
+                name="notifications"
+                size={14}
+                color={pendingTransactions.length > 0 ? colors.expense : colors.primary}
+              />
             </View>
+            <Text style={styles.cardHeaderTitle}>Hàng chờ phân loại</Text>
+            {pendingTransactions.length > 0 && (
+              <View style={styles.countBadge}>
+                <Text style={styles.countBadgeText}>{pendingTransactions.length}</Text>
+              </View>
+            )}
+          </View>
+          {pendingTransactions.length > 0 && (
+            <Text style={styles.longPressHint}>Nhấn giữ để chọn nhiều</Text>
           )}
         </View>
-        {pendingTransactions.length > 0 && (
-          <Text style={styles.longPressHint}>Nhấn giữ để chọn nhiều</Text>
-        )}
       </View>
     </View>
   );
 
   const ListFooter = (
-    <View style={styles.footerSections}>
+    <View>
+      {/* Pending Queue Unified Cluster Card Bottom */}
+      <View style={styles.pendingCardBottom} />
+
+      <View style={styles.footerSections}>
       {expenseSlices.length > 0 && (
         <View style={styles.dashboardCard}>
           <View style={styles.cardHeaderRow}>
@@ -478,6 +499,7 @@ export default function OverviewScreen() {
           </View>
         </View>
       )}
+      </View>
     </View>
   );
 
@@ -528,34 +550,41 @@ export default function OverviewScreen() {
           keyExtractor={(item) => item.id}
           refreshControl={refreshControl}
           renderItem={({ item, index }) => (
-            <PendingTransactionCard
-              item={item}
-              index={index}
-              isBatchMode={isBatchMode}
-              isSelected={selectedIds.includes(item.id)}
-              isExpanded={expandedContentId === item.id}
-              onToggleSelect={toggleSelect}
-              onLongPress={handleLongPressItem}
-              onToggleExpand={(id) =>
-                setExpandedContentId((prev) => (prev === id ? null : id))
-              }
-              onDelete={handleDeleteSingle}
-              onClassify={(id) =>
-                router.push({ pathname: '/modal/classify', params: { pendingId: id } })
-              }
-            />
+            <View style={styles.pendingCardMiddle}>
+              <PendingTransactionCard
+                item={item}
+                index={index}
+                grouped
+                isLast={index === pendingTransactions.length - 1}
+                isBatchMode={isBatchMode}
+                isSelected={selectedIds.includes(item.id)}
+                isExpanded={expandedContentId === item.id}
+                onToggleSelect={toggleSelect}
+                onLongPress={handleLongPressItem}
+                onToggleExpand={(id) =>
+                  setExpandedContentId((prev) => (prev === id ? null : id))
+                }
+                onDelete={handleDeleteSingle}
+                onClassify={(id) =>
+                  router.push({ pathname: '/modal/classify', params: { pendingId: id } })
+                }
+              />
+            </View>
           )}
           ListHeaderComponent={ListHeader}
           ListFooterComponent={ListFooter}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
-            <EmptyState
-              compact
-              title="Hàng chờ đang trống"
-              subtitle="Thông báo biến động số dư sẽ tự động xuất hiện tại đây."
-              mood="chill"
-            />
+            <View style={styles.pendingCardMiddle}>
+              <EmptyState
+                compact
+                plain
+                title="Hàng chờ đang trống"
+                subtitle="Thông báo biến động số dư sẽ tự động xuất hiện tại đây."
+                mood="chill"
+              />
+            </View>
           }
         />
       </FadeInUpView>
@@ -614,7 +643,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     headerSection: {
       gap: Spacing.base,
-      marginBottom: Spacing.sm,
+      marginBottom: 0,
     },
     greetingHeader: {
       flexDirection: 'row',
@@ -699,21 +728,35 @@ const createStyles = (colors: ThemeColors) =>
       paddingVertical: Spacing.xs,
       gap: Spacing.sm,
     },
-    sectionHeader: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
+    pendingCardTop: {
+      backgroundColor: colors.surface,
+      borderTopLeftRadius: Radius.xl,
+      borderTopRightRadius: Radius.xl,
+      borderTopWidth: 1,
+      borderLeftWidth: 1,
+      borderRightWidth: 1,
+      borderColor: colors.border,
+      paddingHorizontal: Spacing.base,
+      paddingTop: Spacing.base,
+      paddingBottom: Spacing.md,
       marginTop: Spacing.xs,
     },
-    sectionTitleRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.sm,
+    pendingCardMiddle: {
+      backgroundColor: colors.surface,
+      borderLeftWidth: 1,
+      borderRightWidth: 1,
+      borderColor: colors.border,
+      paddingHorizontal: Spacing.base,
     },
-    sectionTitle: {
-      ...Typography.subtitle,
-      fontSize: 15.5,
-      color: colors.text,
+    pendingCardBottom: {
+      backgroundColor: colors.surface,
+      borderBottomLeftRadius: Radius.xl,
+      borderBottomRightRadius: Radius.xl,
+      borderBottomWidth: 1,
+      borderLeftWidth: 1,
+      borderRightWidth: 1,
+      borderColor: colors.border,
+      height: Spacing.base,
     },
     countBadge: {
       backgroundColor: colors.expenseSoft,
@@ -733,7 +776,7 @@ const createStyles = (colors: ThemeColors) =>
       color: colors.textMuted,
     },
     footerSections: {
-      marginTop: Spacing.md,
+      marginTop: Spacing.base,
       gap: Spacing.base,
     },
     dashboardCard: {

@@ -34,49 +34,48 @@ export const HeroBalanceCard: React.FC<HeroBalanceCardProps> = ({
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   return (
-    <View style={styles.outerWrap}>
-      {/* Main Clipped Gradient & Meadow Surface */}
-      <View style={styles.heroCard}>
-        <View style={StyleSheet.absoluteFill} pointerEvents="none">
-          <Svg
-            width="100%"
-            height="100%"
-            viewBox="0 0 340 190"
-            preserveAspectRatio="none"
-            style={StyleSheet.absoluteFill}
-          >
-            <Defs>
-              <LinearGradient id="heroBg" x1="0" y1="0" x2="1" y2="1">
-                <Stop offset="0" stopColor={colors.heroGradientStart} />
-                <Stop offset="1" stopColor={colors.heroGradientEnd} />
-              </LinearGradient>
-            </Defs>
-            <Rect width="340" height="190" fill="url(#heroBg)" />
+    <View style={styles.heroCard}>
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Svg
+          width="100%"
+          height="100%"
+          viewBox="0 0 340 190"
+          preserveAspectRatio="none"
+          style={StyleSheet.absoluteFill}
+        >
+          <Defs>
+            <LinearGradient id="heroBg" x1="0" y1="0" x2="1" y2="1">
+              <Stop offset="0" stopColor={colors.heroGradientStart} />
+              <Stop offset="1" stopColor={colors.heroGradientEnd} />
+            </LinearGradient>
+          </Defs>
+          <Rect width="340" height="190" fill="url(#heroBg)" />
 
-            {/* Layered pastel hills on the right side behind the mascot */}
-            <Path
-              d="M170 190 Q235 88 340 120 L340 190 Z"
-              fill={colors.heroHillBack}
-              opacity={0.75}
-            />
-            <Path
-              d="M210 190 Q278 106 340 142 L340 190 Z"
-              fill={colors.heroHillFront}
-              opacity={0.85}
-            />
-            {/* Tiny stylized botanical grass blade accents */}
-            <Path
-              d="M235 135 Q232 122 224 118 Q232 126 233 137 Z"
-              fill={colors.heroHillFront}
-            />
-            <Path
-              d="M322 128 Q327 115 334 113 Q328 122 325 131 Z"
-              fill={colors.heroHillFront}
-            />
-          </Svg>
-        </View>
+          {/* Layered pastel hills on the right side behind the mascot */}
+          <Path
+            d="M160 190 Q235 72 340 104 L340 190 Z"
+            fill={colors.heroHillBack}
+            opacity={0.75}
+          />
+          <Path
+            d="M205 190 Q278 92 340 124 L340 190 Z"
+            fill={colors.heroHillFront}
+            opacity={0.85}
+          />
+          {/* Tiny stylized botanical grass blade accents */}
+          <Path
+            d="M235 126 Q232 114 224 110 Q232 118 233 128 Z"
+            fill={colors.heroHillFront}
+          />
+          <Path
+            d="M322 118 Q327 106 334 104 Q328 113 325 122 Z"
+            fill={colors.heroHillFront}
+          />
+        </Svg>
+      </View>
 
-        {/* Top Content Area — right padding reserves clean space for mascot */}
+      {/* Top Row: Left Balance Info + Right Mascot cleanly inside card */}
+      <View style={styles.heroTopRow}>
         <View style={styles.heroTopContent}>
           <View style={styles.labelRow}>
             <Text style={styles.heroLabel}>Số dư ròng tháng này</Text>
@@ -99,46 +98,45 @@ export const HeroBalanceCard: React.FC<HeroBalanceCardProps> = ({
           />
         </View>
 
-        {/* Full-width Frosted Income / Expense Summary Row */}
-        <View style={styles.heroSplitRow}>
-          <View style={styles.heroStatBox}>
-            <View style={styles.heroStatHeader}>
-              <View style={[styles.heroDot, { backgroundColor: colors.income }]} />
-              <Text style={styles.heroStatLabel}>Tổng thu</Text>
-            </View>
-            <AnimatedCurrency
-              value={monthlyIncome}
-              format={formatCurrency}
-              prefix="+"
-              style={[styles.heroStatValue, { color: colors.income }]}
-            />
-          </View>
-
-          <View style={styles.heroDivider} />
-
-          <View style={styles.heroStatBox}>
-            <View style={styles.heroStatHeader}>
-              <View style={[styles.heroDot, { backgroundColor: colors.expense }]} />
-              <Text style={styles.heroStatLabel}>Tổng chi</Text>
-            </View>
-            <AnimatedCurrency
-              value={monthlyExpense}
-              format={formatCurrency}
-              prefix="-"
-              style={[styles.heroStatValue, { color: colors.expense }]}
-            />
-          </View>
+        <View style={styles.mascotBox} pointerEvents="none">
+          <ChibiStrawberry
+            size={88}
+            mood="happy"
+            showGroundShadow={false}
+            showSparkles
+          />
         </View>
       </View>
 
-      {/* Pop-out Chibi Strawberry Mascot standing on the right meadow */}
-      <View style={styles.mascotOverlay} pointerEvents="none">
-        <ChibiStrawberry
-          size={98}
-          mood="happy"
-          showGroundShadow={false}
-          showSparkles
-        />
+      {/* Full-width Frosted Income / Expense Summary Row */}
+      <View style={styles.heroSplitRow}>
+        <View style={styles.heroStatBox}>
+          <View style={styles.heroStatHeader}>
+            <View style={[styles.heroDot, { backgroundColor: colors.income }]} />
+            <Text style={styles.heroStatLabel}>Tổng thu</Text>
+          </View>
+          <AnimatedCurrency
+            value={monthlyIncome}
+            format={formatCurrency}
+            prefix="+"
+            style={[styles.heroStatValue, { color: colors.income }]}
+          />
+        </View>
+
+        <View style={styles.heroDivider} />
+
+        <View style={styles.heroStatBox}>
+          <View style={styles.heroStatHeader}>
+            <View style={[styles.heroDot, { backgroundColor: colors.expense }]} />
+            <Text style={styles.heroStatLabel}>Tổng chi</Text>
+          </View>
+          <AnimatedCurrency
+            value={monthlyExpense}
+            format={formatCurrency}
+            prefix="-"
+            style={[styles.heroStatValue, { color: colors.expense }]}
+          />
+        </View>
       </View>
     </View>
   );
@@ -146,30 +144,33 @@ export const HeroBalanceCard: React.FC<HeroBalanceCardProps> = ({
 
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    outerWrap: {
-      position: 'relative',
-      marginTop: Spacing.md + 4,
-      marginBottom: Spacing.xs,
-      overflow: 'visible',
-    },
     heroCard: {
+      marginTop: Spacing.xs,
+      marginBottom: Spacing.xs,
       borderRadius: Radius.xl,
-      padding: Spacing.lg,
-      paddingTop: Spacing.base + 2,
+      paddingHorizontal: Spacing.lg,
+      paddingTop: Spacing.base,
+      paddingBottom: Spacing.base + 2,
       borderWidth: 1,
       borderColor: colors.heroBorder,
       overflow: 'hidden',
       ...Shadows.hero,
     },
+    heroTopRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: Spacing.sm + 2,
+      gap: Spacing.xs,
+    },
     heroTopContent: {
-      paddingRight: 96,
-      marginBottom: Spacing.md + 2,
+      flex: 1,
     },
     labelRow: {
       flexDirection: 'row',
       flexWrap: 'wrap',
       alignItems: 'center',
-      gap: Spacing.sm,
+      gap: Spacing.xs + 2,
     },
     heroLabel: {
       color: colors.heroTextMuted,
@@ -196,6 +197,12 @@ const createStyles = (colors: ThemeColors) =>
       lineHeight: 34,
       color: colors.heroText,
       marginTop: Spacing.xs + 2,
+    },
+    mascotBox: {
+      alignItems: 'center',
+      justifyContent: 'flex-end',
+      marginRight: -4,
+      marginBottom: -4,
     },
     heroSplitRow: {
       flexDirection: 'row',
@@ -233,11 +240,5 @@ const createStyles = (colors: ThemeColors) =>
       height: 28,
       backgroundColor: colors.heroBorder,
       marginHorizontal: Spacing.md,
-    },
-    mascotOverlay: {
-      position: 'absolute',
-      top: -16,
-      right: 4,
-      zIndex: 5,
     },
   });

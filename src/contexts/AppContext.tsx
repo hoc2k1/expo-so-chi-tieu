@@ -474,7 +474,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       isSyncingRef.current = true;
 
       try {
+        let passCount = 0;
         do {
+          passCount++;
           hasPendingSyncRef.current = false;
 
           const granted = NotificationListener.isPermissionGranted();
@@ -575,7 +577,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               showToast('Đã quét thông báo: Chưa có giao dịch mới', 'info');
             }
           }
-        } while (hasPendingSyncRef.current);
+        } while (hasPendingSyncRef.current && passCount < 3);
       } catch (e) {
         console.error('Error syncing cached notifications:', e);
       } finally {

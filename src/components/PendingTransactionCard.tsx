@@ -18,6 +18,8 @@ import {
 interface PendingTransactionCardProps {
   item: PendingTransaction;
   index: number;
+  grouped?: boolean;
+  isLast?: boolean;
   isBatchMode: boolean;
   isSelected: boolean;
   isExpanded: boolean;
@@ -31,6 +33,8 @@ interface PendingTransactionCardProps {
 export const PendingTransactionCard: React.FC<PendingTransactionCardProps> = ({
   item,
   index,
+  grouped = false,
+  isLast = false,
   isBatchMode,
   isSelected,
   isExpanded,
@@ -62,6 +66,8 @@ export const PendingTransactionCard: React.FC<PendingTransactionCardProps> = ({
         }}
         style={({ pressed }) => [
           styles.card,
+          grouped && styles.cardGrouped,
+          grouped && isLast && styles.cardGroupedLast,
           item.isSuspectedDuplicate && styles.cardDuplicate,
           isSelected && styles.cardSelected,
           pressed && { opacity: 0.92 },
@@ -154,7 +160,11 @@ export const PendingTransactionCard: React.FC<PendingTransactionCardProps> = ({
 
         {item.rawContent ? (
           <Pressable
-            style={({ pressed }) => [styles.rawContentBox, pressed && { opacity: 0.8 }]}
+            style={({ pressed }) => [
+              styles.rawContentBox,
+              grouped && styles.rawContentBoxGrouped,
+              pressed && { opacity: 0.8 },
+            ]}
             onPress={() => {
               if (isBatchMode) {
                 onToggleSelect(item.id);
@@ -178,7 +188,11 @@ export const PendingTransactionCard: React.FC<PendingTransactionCardProps> = ({
         {!isBatchMode && (
           <View style={styles.cardActions}>
             <Pressable
-              style={({ pressed }) => [styles.deleteBtn, pressed && { opacity: 0.75 }]}
+              style={({ pressed }) => [
+                styles.deleteBtn,
+                grouped && styles.deleteBtnGrouped,
+                pressed && { opacity: 0.75 },
+              ]}
               onPress={() => onDelete(item)}
               accessibilityRole="button"
             >
@@ -211,6 +225,18 @@ const createStyles = (colors: ThemeColors) =>
       borderWidth: 1,
       borderColor: colors.border,
       ...Shadows.card,
+    },
+    cardGrouped: {
+      backgroundColor: colors.surfaceSecondary,
+      borderRadius: Radius.md,
+      padding: Spacing.md,
+      marginBottom: Spacing.sm + 2,
+      shadowOpacity: 0,
+      shadowRadius: 0,
+      elevation: 0,
+    },
+    cardGroupedLast: {
+      marginBottom: 0,
     },
     cardDuplicate: {
       borderColor: colors.warningBorder,
@@ -327,6 +353,11 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: Radius.md,
       marginBottom: Spacing.md,
     },
+    rawContentBoxGrouped: {
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
     rawContentText: {
       color: colors.textSecondary,
       fontSize: 12,
@@ -355,6 +386,9 @@ const createStyles = (colors: ThemeColors) =>
       borderWidth: 1,
       borderColor: colors.border,
       gap: Spacing.xs,
+    },
+    deleteBtnGrouped: {
+      backgroundColor: colors.surface,
     },
     deleteBtnText: {
       color: colors.textSecondary,
