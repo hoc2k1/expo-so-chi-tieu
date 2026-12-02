@@ -53,7 +53,7 @@ export const OtaHistoryModal: React.FC<OtaHistoryModalProps> = ({
               • Kênh: {Updates.channel || 'preview'}
             </Text>
             <Text style={styles.currentBuildDetail}>
-              • Runtime Version: {Updates.runtimeVersion || '1.0.0'}
+              • Runtime Version: {Updates.runtimeVersion || '1.1.0'}
             </Text>
             <Text style={styles.currentBuildDetail}>
               • Update ID: {Updates.updateId || 'Embedded (Bản gốc)'}
