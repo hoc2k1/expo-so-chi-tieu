@@ -295,7 +295,6 @@ export default function ClassifyModal() {
 
         <GardenButton
           variant="primary"
-          sproutAlign="both"
           icon="checkmark-circle"
           label={
             isBatch
@@ -387,8 +386,8 @@ const createStyles = (colors: ThemeColors) =>
     },
     section: {
       backgroundColor: colors.surface,
-      borderRadius: Radius.md,
-      padding: Spacing.md,
+      borderRadius: Radius.xl,
+      padding: Spacing.base,
       marginBottom: Spacing.base,
       borderWidth: 1,
       borderColor: colors.border,
@@ -465,7 +464,7 @@ const createStyles = (colors: ThemeColors) =>
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: colors.primary,
-      borderRadius: Radius.md,
+      borderRadius: Radius.pill,
       paddingVertical: 14,
       gap: Spacing.sm,
       marginTop: Spacing.sm,

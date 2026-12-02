@@ -22,7 +22,7 @@ import { usePullToRefresh } from '../../hooks/usePullToRefresh';
 import { PieChartSvg } from '../../components/PieChartSvg';
 import { DateRangePickerModal } from '../../components/DateRangePickerModal';
 import { MultiSelectGridModal } from '../../components/MultiSelectGridModal';
-import { GardenCard } from '../../components/GardenDecor';
+import { BotanicalBackground, GardenCard } from '../../components/GardenDecor';
 import { ChibiCategoryBadge, FadeInUpView } from '../../components/Motion';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { TypeSwitcher } from '../../components/ui/TypeSwitcher';
@@ -160,12 +160,12 @@ export default function StatisticsScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
+      <BotanicalBackground />
       <View style={styles.stickyFilterContainer}>
         <TimeRangeBar
           value={timeRange}
           onChange={setTimeRange}
           onCustomPress={() => setShowDateModal(true)}
-          sproutAlign="left"
         />
 
         <FilterDropdownRow
@@ -355,13 +355,11 @@ const createStyles = (colors: ThemeColors) =>
       backgroundColor: colors.background,
     },
     stickyFilterContainer: {
-      backgroundColor: colors.background,
+      backgroundColor: 'transparent',
       paddingHorizontal: Spacing.base,
-      paddingTop: Spacing.md,
+      paddingTop: Spacing.sm,
       paddingBottom: Spacing.sm,
-      gap: Spacing.md,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.divider,
+      gap: Spacing.sm + 2,
       zIndex: 10,
     },
     scrollView: {
@@ -373,8 +371,9 @@ const createStyles = (colors: ThemeColors) =>
       gap: Spacing.md,
     },
     balanceCard: {
-      padding: Spacing.md,
-      borderRadius: Radius.lg,
+      paddingHorizontal: Spacing.base,
+      paddingVertical: Spacing.md + 2,
+      borderRadius: Radius.xl,
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
@@ -414,8 +413,8 @@ const createStyles = (colors: ThemeColors) =>
     },
     catCard: {
       backgroundColor: colors.surface,
-      borderRadius: Radius.lg,
-      padding: Spacing.md,
+      borderRadius: Radius.xl,
+      padding: Spacing.base,
       borderWidth: 1,
       borderColor: colors.border,
       gap: Spacing.sm,
@@ -429,7 +428,7 @@ const createStyles = (colors: ThemeColors) =>
     rankBadge: {
       width: 28,
       height: 28,
-      borderRadius: Radius.sm,
+      borderRadius: 14,
       backgroundColor: colors.surfaceSecondary,
       alignItems: 'center',
       justifyContent: 'center',

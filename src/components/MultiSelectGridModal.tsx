@@ -261,7 +261,6 @@ const MultiSelectGridModalContent: React.FC<Omit<MultiSelectGridModalProps, 'vis
 
             <GardenButton
               variant="primary"
-              sproutAlign="right"
               icon="checkmark-done"
               label={
                 isAllSelected
@@ -296,11 +295,12 @@ const createStyles = (colors: ThemeColors) =>
     },
     sheetContainer: {
       backgroundColor: colors.background,
-      borderTopLeftRadius: 22,
-      borderTopRightRadius: 22,
-      borderWidth: 1.5,
-      borderColor: colors.borderStrong,
-      overflow: 'visible',
+      borderTopLeftRadius: 26,
+      borderTopRightRadius: 26,
+      borderBottomLeftRadius: 0,
+      borderBottomRightRadius: 0,
+      borderWidth: 1,
+      borderColor: colors.border,
       maxHeight: '82%',
       paddingTop: 16,
     },
@@ -455,7 +455,7 @@ const createStyles = (colors: ThemeColors) =>
     resetBtn: {
       flex: 1,
       paddingVertical: 12,
-      borderRadius: 10,
+      borderRadius: 9999,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: colors.surface,
@@ -471,8 +471,7 @@ const createStyles = (colors: ThemeColors) =>
       flex: 1.5,
       flexDirection: 'row',
       paddingVertical: 12,
-      borderRadius: 10,
-      overflow: 'visible',
+      borderRadius: 9999,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: colors.primary,

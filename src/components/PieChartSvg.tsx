@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import Svg, { G, Path, Circle, Text as SvgText } from 'react-native-svg';
 import { formatCurrency } from '../utils/formatters';
-import { useTheme, ThemeColors, Radius, Spacing, TouchTarget } from '../constants/theme';
+import { useTheme, ThemeColors, Spacing } from '../constants/theme';
 
 export interface PieSliceItem {
   categoryId: string;
@@ -17,7 +17,22 @@ interface PieChartSvgProps {
   data: PieSliceItem[];
   totalAmount: number;
   centerLabel: string;
+  layout?: 'vertical' | 'horizontal';
   onPressSlice?: (categoryId: string) => void;
+}
+
+function formatCompactAmount(amount: number): string {
+  const abs = Math.abs(amount);
+  if (abs >= 1_000_000_000) {
+    return `${(abs / 1_000_000_000).toFixed(2).replace(/\.?0+$/, '')}B`;
+  }
+  if (abs >= 1_000_000) {
+    return `${(abs / 1_000_000).toFixed(2).replace(/\.?0+$/, '')}M`;
+  }
+  if (abs >= 10_000) {
+    return `${Math.round(abs / 1_000)}K`;
+  }
+  return new Intl.NumberFormat('vi-VN').format(abs);
 }
 
 function polarToCartesian(cx: number, cy: number, r: number, angleInDegrees: number) {
@@ -76,16 +91,18 @@ export const PieChartSvg: React.FC<PieChartSvgProps> = ({
   data,
   totalAmount,
   centerLabel,
+  layout = 'vertical',
   onPressSlice,
 }) => {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const isHorizontal = layout === 'horizontal';
 
-  const size = 204;
+  const size = isHorizontal ? 124 : 196;
   const cx = size / 2;
   const cy = size / 2;
-  const outerRadius = 90;
-  const innerRadius = 52;
+  const outerRadius = isHorizontal ? 56 : 86;
+  const innerRadius = isHorizontal ? 33 : 52;
   const labelRadius = (outerRadius + innerRadius) / 2;
 
   const slices = data.map((item, idx) => {
@@ -102,30 +119,33 @@ export const PieChartSvg: React.FC<PieChartSvgProps> = ({
     return {
       ...item,
       path,
-      sliceAngle,
       labelPos,
     };
   });
 
+  const displayLegend = isHorizontal ? data.slice(0, 4) : data;
+
   return (
-    <View style={styles.container}>
-      <View style={styles.chartWrapper}>
+    <View style={[styles.container, isHorizontal && styles.containerHorizontal]}>
+      <View style={[styles.chartWrapper, { width: size, height: size }]}>
         <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
           <G>
             {slices.length === 1 ? (
               <>
                 <Circle cx={cx} cy={cy} r={outerRadius} fill={slices[0].color} />
                 <Circle cx={cx} cy={cy} r={innerRadius} fill={colors.surface} />
-                <SvgText
-                  x={cx}
-                  y={cy - outerRadius + 22}
-                  fill="#FFFFFF"
-                  fontSize="11"
-                  fontWeight="bold"
-                  textAnchor="middle"
-                >
-                  100%
-                </SvgText>
+                {!isHorizontal && (
+                  <SvgText
+                    x={cx}
+                    y={cy - outerRadius + 20}
+                    fill="#FFFFFF"
+                    fontSize="11"
+                    fontWeight="bold"
+                    textAnchor="middle"
+                  >
+                    100%
+                  </SvgText>
+                )}
               </>
             ) : (
               slices.map((s) => (
@@ -134,10 +154,10 @@ export const PieChartSvg: React.FC<PieChartSvgProps> = ({
                     d={s.path}
                     fill={s.color}
                     stroke={colors.surface}
-                    strokeWidth={2.5}
+                    strokeWidth={1.8}
                     onPress={() => onPressSlice?.(s.categoryId)}
                   />
-                  {s.percentage >= 7 && (
+                  {!isHorizontal && s.percentage >= 10 && (
                     <SvgText
                       x={s.labelPos.x}
                       y={s.labelPos.y + 4}
@@ -156,20 +176,34 @@ export const PieChartSvg: React.FC<PieChartSvgProps> = ({
         </Svg>
 
         {/* Center Donut Info */}
-        <View style={styles.centerBox} pointerEvents="none">
-          <Text style={styles.centerTitle}>{centerLabel}</Text>
-          <Text style={styles.centerAmount} numberOfLines={1} adjustsFontSizeToFit>
-            {formatCurrency(totalAmount)}
+        <View
+          style={[styles.centerBox, { width: innerRadius * 1.75 }]}
+          pointerEvents="none"
+        >
+          <Text
+            style={[styles.centerAmount, isHorizontal && styles.centerAmountCompact]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
+            {formatCompactAmount(totalAmount)}
+          </Text>
+          <Text style={styles.centerTitle} numberOfLines={1}>
+            {isHorizontal ? 'VND' : centerLabel}
           </Text>
         </View>
       </View>
 
-      {/* Legend with % */}
-      <View style={styles.legendContainer}>
-        {data.map((item) => (
+      {/* Clean Aligned Legend */}
+      <View style={[styles.legendContainer, isHorizontal && styles.legendHorizontal]}>
+        {displayLegend.map((item, idx) => (
           <Pressable
             key={item.categoryId}
-            style={({ pressed }) => [styles.legendItem, pressed && { opacity: 0.75 }]}
+            style={({ pressed }) => [
+              styles.legendItem,
+              isHorizontal && styles.legendItemCompact,
+              idx === displayLegend.length - 1 && styles.legendItemLast,
+              pressed && { opacity: 0.72 },
+            ]}
             onPress={() => onPressSlice?.(item.categoryId)}
             accessibilityRole="button"
           >
@@ -177,7 +211,10 @@ export const PieChartSvg: React.FC<PieChartSvgProps> = ({
             <Text style={styles.legendName} numberOfLines={1}>
               {item.categoryName}
             </Text>
-            <Text style={styles.legendPercent}>{item.percentage.toFixed(1)}%</Text>
+            <Text style={styles.legendPercent}>{Math.round(item.percentage)}%</Text>
+            <Text style={styles.legendAmount} numberOfLines={1}>
+              {formatCurrency(item.total)}
+            </Text>
           </Pressable>
         ))}
       </View>
@@ -190,62 +227,84 @@ const createStyles = (colors: ThemeColors) =>
     container: {
       width: '100%',
       alignItems: 'center',
+      gap: Spacing.base,
+    },
+    containerHorizontal: {
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: Spacing.md,
     },
     chartWrapper: {
-      width: 204,
-      height: 204,
       alignItems: 'center',
       justifyContent: 'center',
       alignSelf: 'center',
     },
     centerBox: {
       position: 'absolute',
-      width: 92,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    centerTitle: {
-      color: colors.textSecondary,
-      fontSize: 10,
-      fontWeight: '600',
-    },
     centerAmount: {
       color: colors.text,
-      fontSize: 12,
+      fontSize: 17,
       fontWeight: '800',
-      marginTop: 2,
       fontVariant: ['tabular-nums'],
+    },
+    centerAmountCompact: {
+      fontSize: 14,
+    },
+    centerTitle: {
+      color: colors.textMuted,
+      fontSize: 10,
+      fontWeight: '600',
+      marginTop: 1,
     },
     legendContainer: {
       width: '100%',
-      gap: Spacing.xs,
+    },
+    legendHorizontal: {
+      flex: 1,
     },
     legendItem: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: colors.surfaceSecondary,
-      paddingHorizontal: Spacing.sm,
-      paddingVertical: Spacing.xs + 2,
-      minHeight: TouchTarget.minSize - 8,
-      borderRadius: Radius.sm,
+      paddingVertical: Spacing.sm + 1,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.divider,
       gap: Spacing.xs + 2,
     },
+    legendItemCompact: {
+      paddingVertical: 5,
+      borderBottomWidth: 0,
+    },
+    legendItemLast: {
+      borderBottomWidth: 0,
+    },
     legendDot: {
-      width: 10,
-      height: 10,
+      width: 9,
+      height: 9,
       borderRadius: 5,
     },
     legendName: {
       color: colors.text,
-      fontSize: 12,
+      fontSize: 12.5,
       fontWeight: '600',
       flex: 1,
     },
     legendPercent: {
-      color: colors.primary,
+      color: colors.textMuted,
+      fontSize: 11.5,
+      fontWeight: '600',
+      fontVariant: ['tabular-nums'],
+      minWidth: 30,
+      textAlign: 'right',
+    },
+    legendAmount: {
+      color: colors.text,
       fontSize: 12,
       fontWeight: '700',
       fontVariant: ['tabular-nums'],
+      minWidth: 78,
+      textAlign: 'right',
     },
   });

@@ -5,7 +5,6 @@ import {
   useTheme,
   ThemeColors,
   Spacing,
-  Radius,
 } from '../../constants/theme';
 
 interface SettingRowProps {
@@ -86,9 +85,9 @@ const createStyles = (colors: ThemeColors) =>
       borderBottomWidth: 0,
     },
     iconBox: {
-      width: 38,
-      height: 38,
-      borderRadius: Radius.md,
+      width: 40,
+      height: 40,
+      borderRadius: 20,
       alignItems: 'center',
       justifyContent: 'center',
     },

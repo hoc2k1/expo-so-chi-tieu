@@ -4,7 +4,6 @@ import { Ionicons } from '@expo/vector-icons';
 import Animated, { Easing, FadeInDown, FadeOutRight, LinearTransition } from 'react-native-reanimated';
 import { PendingTransaction } from '../models/types';
 import { formatCurrency, formatRelativeTime } from '../utils/formatters';
-import { GardenSprouts } from './GardenDecor';
 import { SpringPressable } from './Motion';
 import {
   useTheme,
@@ -68,7 +67,6 @@ export const PendingTransactionCard: React.FC<PendingTransactionCardProps> = ({
           pressed && { opacity: 0.92 },
         ]}
       >
-        <GardenSprouts variant="minimal" />
         {item.isSuspectedDuplicate && (
           <View style={styles.duplicateBanner}>
             <View style={styles.duplicateBannerHeader}>
@@ -207,7 +205,7 @@ const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     card: {
       backgroundColor: colors.surface,
-      borderRadius: Radius.lg,
+      borderRadius: Radius.xl,
       padding: Spacing.base,
       marginBottom: Spacing.md,
       borderWidth: 1,

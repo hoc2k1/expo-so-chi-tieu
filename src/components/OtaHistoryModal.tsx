@@ -210,7 +210,7 @@ const createStyles = (colors: ThemeColors) =>
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: colors.primary,
-      borderRadius: Radius.md,
+      borderRadius: Radius.pill,
       gap: 6,
     },
     modalCheckBtnText: {

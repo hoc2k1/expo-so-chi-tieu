@@ -504,7 +504,7 @@ const createStyles = (colors: ThemeColors) =>
       alignItems: 'center',
       justifyContent: 'center',
       paddingVertical: Spacing.md,
-      borderRadius: Radius.md,
+      borderRadius: Radius.pill,
       backgroundColor: colors.surfaceSecondary,
     },
     cancelBtnText: {
@@ -519,7 +519,7 @@ const createStyles = (colors: ThemeColors) =>
       justifyContent: 'center',
       gap: Spacing.xs,
       paddingVertical: Spacing.md,
-      borderRadius: Radius.md,
+      borderRadius: Radius.pill,
       backgroundColor: colors.primary,
     },
     confirmBtnText: {

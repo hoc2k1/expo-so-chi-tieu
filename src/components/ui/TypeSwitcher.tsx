@@ -2,7 +2,6 @@ import React, { useMemo } from 'react';
 import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { TransactionType } from '../../models/types';
-import { GardenSprouts } from '../GardenDecor';
 import {
   useTheme,
   ThemeColors,
@@ -27,7 +26,6 @@ export const TypeSwitcher: React.FC<TypeSwitcherProps> = ({
   expenseLabel = 'Chi tiêu',
   incomeLabel = 'Thu nhập',
   showIcons = false,
-  showSprouts = true,
   style,
 }) => {
   const { colors } = useTheme();
@@ -38,7 +36,6 @@ export const TypeSwitcher: React.FC<TypeSwitcherProps> = ({
 
   return (
     <View style={[styles.container, style]}>
-      {showSprouts && <GardenSprouts variant="chip" align="both" />}
       <Pressable
         style={[styles.btn, isExpense && styles.btnActiveExpense]}
         onPress={() => onChange('expense')}
@@ -77,7 +74,7 @@ const createStyles = (colors: ThemeColors) =>
     container: {
       flexDirection: 'row',
       backgroundColor: colors.surface,
-      borderRadius: Radius.lg,
+      borderRadius: Radius.pill,
       padding: Spacing.xs,
       borderWidth: 1,
       borderColor: colors.border,
@@ -89,7 +86,7 @@ const createStyles = (colors: ThemeColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: Radius.md,
+      borderRadius: Radius.pill,
       gap: 6,
     },
     btnActiveExpense: {

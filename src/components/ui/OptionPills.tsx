@@ -7,7 +7,6 @@ import {
   TouchTarget,
   useTheme,
 } from '../../constants/theme';
-import { GardenSprouts } from '../GardenDecor';
 
 export interface OptionPillItem<T extends string | number> {
   id: T;
@@ -25,14 +24,13 @@ export function OptionPills<T extends string | number>({
   options,
   value,
   onChange,
-  showSprouts = false,
 }: OptionPillsProps<T>) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   return (
     <View style={styles.row}>
-      {options.map((opt, index) => {
+      {options.map((opt) => {
         const active = value === opt.id;
         return (
           <Pressable
@@ -44,12 +42,6 @@ export function OptionPills<T extends string | number>({
             ]}
             onPress={() => onChange(opt.id)}
           >
-            {showSprouts && active && (
-              <GardenSprouts
-                variant="chip"
-                align={index === 0 ? 'left' : 'right'}
-              />
-            )}
             <Text style={[styles.pillText, active && styles.pillTextActive]}>
               {opt.label}
             </Text>

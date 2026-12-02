@@ -89,8 +89,8 @@ const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     section: {
       backgroundColor: colors.surface,
-      borderRadius: Radius.md,
-      padding: Spacing.md,
+      borderRadius: Radius.xl,
+      padding: Spacing.base,
       marginBottom: Spacing.base,
       borderWidth: 1,
       borderColor: colors.border,

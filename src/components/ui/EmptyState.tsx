@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { StyleProp, StyleSheet, Text, ViewStyle } from 'react-native';
+import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ChibiStrawberry, ChibiMood } from '../ChibiStrawberry';
 import { GardenBox } from '../GardenDecor';
@@ -21,6 +21,7 @@ interface EmptyStateProps {
   ctaLabel?: string;
   ctaIcon?: keyof typeof Ionicons.glyphMap;
   onCtaPress?: () => void;
+  compact?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -32,10 +33,25 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   ctaLabel,
   ctaIcon = 'add',
   onCtaPress,
+  compact = false,
   style,
 }) => {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+
+  if (compact) {
+    return (
+      <GardenBox variant="minimal" style={style} contentStyle={styles.compactContainer}>
+        <ChibiStrawberry size={54} mood={mood} showGroundShadow={false} />
+        <View style={styles.compactTexts}>
+          <Text style={styles.compactTitle}>{title}</Text>
+          <Text style={styles.compactSubtitle} numberOfLines={2}>
+            {subtitle}
+          </Text>
+        </View>
+      </GardenBox>
+    );
+  }
 
   return (
     <GardenBox variant="minimal" style={[{ marginTop: Spacing.md }, style]} contentStyle={styles.container}>
@@ -62,6 +78,31 @@ const createStyles = (colors: ThemeColors) =>
       padding: Spacing.xl,
       alignItems: 'center',
       marginBottom: Spacing.lg,
+    },
+    compactContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.surface,
+      borderRadius: Radius.xl,
+      borderWidth: 1,
+      borderColor: colors.border,
+      paddingHorizontal: Spacing.base,
+      paddingVertical: Spacing.md,
+      gap: Spacing.md,
+    },
+    compactTexts: {
+      flex: 1,
+      gap: 2,
+    },
+    compactTitle: {
+      color: colors.text,
+      fontSize: 14,
+      fontWeight: '700',
+    },
+    compactSubtitle: {
+      color: colors.textSecondary,
+      fontSize: 12,
+      lineHeight: 16,
     },
     title: {
       ...Typography.title,

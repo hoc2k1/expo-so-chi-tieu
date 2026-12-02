@@ -16,6 +16,8 @@ interface ChibiStrawberryProps {
   size?: number;
   mood?: ChibiMood;
   animate?: boolean;
+  showGroundShadow?: boolean;
+  showSparkles?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -37,6 +39,8 @@ export const ChibiStrawberry: React.FC<ChibiStrawberryProps> = ({
   size = 84,
   mood = 'happy',
   animate = true,
+  showGroundShadow = true,
+  showSparkles = false,
   style,
 }) => {
   const floatY = useSharedValue(0);
@@ -70,7 +74,18 @@ export const ChibiStrawberry: React.FC<ChibiStrawberryProps> = ({
     <Animated.View style={[{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }, animatedStyle, style]}>
       <Svg width={size} height={size} viewBox="0 0 120 120">
         {/* Soft ground shadow */}
-        <Ellipse cx="60" cy="109" rx="26" ry="5" fill="#6E443B" opacity={0.12} />
+        {showGroundShadow && (
+          <Ellipse cx="60" cy="109" rx="26" ry="5" fill="#6E443B" opacity={0.12} />
+        )}
+
+        {/* Cute cheerful sparkle dashes around the leaf hat */}
+        {showSparkles && (
+          <G>
+            <Path d="M18 28 L25 32" stroke="#F8D26A" strokeWidth="3.2" strokeLinecap="round" />
+            <Path d="M26 16 L29 24" stroke="#F8D26A" strokeWidth="3.2" strokeLinecap="round" />
+            <Circle cx="102" cy="24" r="2.6" fill="#F8D26A" />
+          </G>
+        )}
 
         {/* Little cute stubby feet */}
         <Path

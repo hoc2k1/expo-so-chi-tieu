@@ -9,176 +9,91 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import LottieView from 'lottie-react-native';
+import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import { Radius, Shadows, Spacing, TouchTarget, useTheme } from '../constants/theme';
 import { SpringPressable } from './Motion';
 
-const SPROUT_TOP_SOURCE = require('../../assets/lottie/json/sprout_top.json');
-const GRASS_LEFT_SOURCE = require('../../assets/lottie/json/grass-left.json');
-const GRASS_RIGHT_SOURCE = require('../../assets/lottie/json/grass-right.json');
-
 export type GardenVariant = 'input' | 'card' | 'modal' | 'minimal' | 'chip';
 
 interface GardenSproutsProps {
-  /** Preset layout for grass/sprout clusters on borders */
   variant?: GardenVariant;
-  /** Optional placement for compact 'chip' variant (default 'right') */
   align?: 'left' | 'right' | 'both';
 }
 
 /**
- * Nature UI animated Lottie grass & daisy tufts peeking out along borders.
- * Always pointerEvents="none" and relies on parent having overflow: 'visible'.
+ * Retired noisy Lottie border tufts in favor of clean BotanicalBackground & mascot accents.
+ * Kept as a safe no-op export for callers not yet refactored.
  */
-export const GardenSprouts: React.FC<GardenSproutsProps> = ({
-  variant = 'card',
-  align = 'right',
-}) => {
-  const { isDark } = useTheme();
-  const lottieOpacity = isDark ? 0.88 : 1;
+export const GardenSprouts: React.FC<GardenSproutsProps> = () => null;
 
-  if (variant === 'chip') {
-    return (
-      <View style={[StyleSheet.absoluteFill, styles.layer, { opacity: lottieOpacity }]} pointerEvents="none">
-        {(align === 'left' || align === 'both') && (
-          <View style={styles.chipTopLeft}>
-            <LottieView
-              source={SPROUT_TOP_SOURCE}
-              autoPlay
-              loop
-              speed={0.9}
-              style={styles.chipSproutSize}
-            />
-          </View>
-        )}
-        {(align === 'right' || align === 'both') && (
-          <View style={styles.chipTopRight}>
-            <LottieView
-              source={align === 'both' ? GRASS_RIGHT_SOURCE : SPROUT_TOP_SOURCE}
-              autoPlay
-              loop
-              speed={0.85}
-              style={align === 'both' ? styles.chipRightGrassSize : styles.chipSproutSize}
-            />
-          </View>
-        )}
-      </View>
-    );
-  }
+/**
+ * Subtle storybook botanical backdrop (soft hills & drifting leaves) rendered behind screen content.
+ */
+export const BotanicalBackground: React.FC = () => {
+  const { colors, isDark } = useTheme();
+  const leafOpacity = isDark ? 0.32 : 0.42;
+  const hillOpacity = isDark ? 0.55 : 0.65;
 
-  if (variant === 'modal') {
-    return (
-      <View style={[StyleSheet.absoluteFill, styles.layer, { opacity: lottieOpacity }]} pointerEvents="none">
-        {/* Top-left large grass + white daisy */}
-        <View style={styles.modalTopLeftGrass}>
-          <LottieView
-            source={GRASS_LEFT_SOURCE}
-            autoPlay
-            loop
-            speed={0.85}
-            style={styles.grassLeftSize}
-          />
-        </View>
-
-        {/* Top-center small sprout */}
-        <View style={styles.modalTopCenterSprout}>
-          <LottieView
-            source={SPROUT_TOP_SOURCE}
-            autoPlay
-            loop
-            speed={0.95}
-            style={styles.sproutTopSize}
-          />
-        </View>
-
-        {/* Top-right small grass + white daisy */}
-        <View style={styles.modalTopRightGrass}>
-          <LottieView
-            source={GRASS_RIGHT_SOURCE}
-            autoPlay
-            loop
-            speed={0.9}
-            style={styles.grassRightSize}
-          />
-        </View>
-      </View>
-    );
-  }
-
-  if (variant === 'minimal') {
-    return (
-      <View style={[StyleSheet.absoluteFill, styles.layer, { opacity: lottieOpacity }]} pointerEvents="none">
-        <View style={styles.inputTopLeftSprout}>
-          <LottieView
-            source={SPROUT_TOP_SOURCE}
-            autoPlay
-            loop
-            speed={0.9}
-            style={styles.sproutTopSmallSize}
-          />
-        </View>
-        <View style={styles.topRightGrass}>
-          <LottieView
-            source={GRASS_RIGHT_SOURCE}
-            autoPlay
-            loop
-            speed={0.85}
-            style={styles.grassRightSmallSize}
-          />
-        </View>
-      </View>
-    );
-  }
-
-  // 'card' and 'input' variants: top sprout + bottom-left big grass + right grass/daisy
   return (
-    <View style={[StyleSheet.absoluteFill, styles.layer, { opacity: lottieOpacity }]} pointerEvents="none">
-      {/* Top border sprout */}
-      <View style={variant === 'input' ? styles.inputTopLeftSprout : styles.topLeftSprout}>
-        <LottieView
-          source={SPROUT_TOP_SOURCE}
-          autoPlay
-          loop
-          speed={0.95}
-          style={variant === 'input' ? styles.sproutTopSmallSize : styles.sproutTopSize}
-        />
-      </View>
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Svg
+        width="100%"
+        height="100%"
+        viewBox="0 0 390 844"
+        preserveAspectRatio="none"
+        style={StyleSheet.absoluteFill}
+      >
+        <Defs>
+          <LinearGradient id="bgGlow" x1="0" y1="0" x2="0.2" y2="1">
+            <Stop offset="0" stopColor={colors.background} stopOpacity="1" />
+            <Stop offset="1" stopColor={colors.background} stopOpacity="1" />
+          </LinearGradient>
+        </Defs>
+        <Rect width="390" height="844" fill="url(#bgGlow)" />
 
-      {/* Top-right grass tuft on cards so cards always have grass on top too */}
-      {variant === 'card' && (
-        <View style={styles.topRightGrass}>
-          <LottieView
-            source={GRASS_RIGHT_SOURCE}
-            autoPlay
-            loop
-            speed={0.88}
-            style={styles.grassRightSmallSize}
-          />
-        </View>
-      )}
-
-      {/* Bottom-left large grass + white daisy */}
-      <View style={styles.bottomLeftGrass}>
-        <LottieView
-          source={GRASS_LEFT_SOURCE}
-          autoPlay
-          loop
-          speed={0.85}
-          style={variant === 'input' ? styles.grassLeftSmallSize : styles.grassLeftSize}
+        {/* Soft nocturnal clouds / morning mist */}
+        <Path
+          d="M-10 155 C35 130, 85 138, 120 155 C148 135, 195 142, 215 162 L215 215 L-10 215 Z"
+          fill={colors.backdropHill}
+          opacity={isDark ? 0.35 : 0.4}
         />
-      </View>
-
-      {/* Bottom-right small grass + white daisy */}
-      <View style={styles.bottomRightGrass}>
-        <LottieView
-          source={GRASS_RIGHT_SOURCE}
-          autoPlay
-          loop
-          speed={0.92}
-          style={variant === 'input' ? styles.grassRightSmallSize : styles.grassRightSize}
+        <Path
+          d="M240 120 C275 98, 325 104, 355 122 C372 114, 392 120, 405 135 L405 185 L240 185 Z"
+          fill={colors.backdropHill}
+          opacity={isDark ? 0.28 : 0.35}
         />
-      </View>
+
+        {/* Delicate floating leaves & stars */}
+        <Path
+          d="M36 285 C50 278, 60 286, 54 300 C42 298, 34 292, 36 285 Z"
+          fill={colors.backdropLeaf}
+          opacity={leafOpacity}
+        />
+        <Path
+          d="M342 245 C356 238, 364 248, 357 262 C345 258, 338 252, 342 245 Z"
+          fill={colors.backdropLeaf}
+          opacity={leafOpacity}
+        />
+        <Path
+          d="M352 465 L355 472 L362 475 L355 478 L352 485 L349 478 L342 475 L349 472 Z"
+          fill={colors.backdropSparkle}
+          opacity={isDark ? 0.42 : 0.55}
+        />
+        <Circle cx="34" cy="492" r="3" fill={colors.backdropSparkle} opacity={isDark ? 0.32 : 0.45} />
+
+        {/* Gentle rolling hills at bottom behind tab bar */}
+        <Path
+          d="M-20 755 Q95 705 205 745 T410 735 L410 860 L-20 860 Z"
+          fill={colors.backdropHill}
+          opacity={hillOpacity}
+        />
+        <Path
+          d="M-20 790 Q135 748 275 785 T410 775 L410 860 L-20 860 Z"
+          fill={colors.backdropLeaf}
+          opacity={isDark ? 0.18 : 0.28}
+        />
+      </Svg>
     </View>
   );
 };
@@ -193,19 +108,17 @@ interface GardenBoxProps {
 }
 
 /**
- * Minimalist Nature UI container: cream/surface fill, leaf-green border,
- * soft shadow, and animated Lottie grass/sprout clusters on the border.
+ * Clean Botanical Pastel container: crisp elevated surface, hairline border, soft shadow.
  */
 export const GardenBox: React.FC<GardenBoxProps> = ({
   children,
   variant = 'card',
-  align,
-  tone = 'hero',
+  tone = 'surface',
   style,
   contentStyle,
 }) => {
-  const { colors, isDark } = useTheme();
-  const useSurface = variant === 'input' || tone !== 'hero';
+  const { colors } = useTheme();
+  const useHeroBg = tone === 'hero' && variant !== 'input';
 
   return (
     <View style={[styles.outerWrap, style]}>
@@ -213,11 +126,10 @@ export const GardenBox: React.FC<GardenBoxProps> = ({
         style={[
           styles.box,
           {
-            backgroundColor: useSurface ? colors.surface : colors.heroBackground,
-            borderColor:
-              tone === 'hero' ? (isDark ? colors.heroBorder : '#A8CC83') : colors.border,
-            borderWidth: tone === 'hero' ? 1.5 : 1,
-            borderRadius: variant === 'input' ? Radius.xxl : Radius.xl,
+            backgroundColor: useHeroBg ? colors.heroBackground : colors.surface,
+            borderColor: useHeroBg ? colors.heroBorder : colors.border,
+            borderWidth: 1,
+            borderRadius: variant === 'input' ? Radius.xl : Radius.xl,
             overflow: tone === 'grouped' ? 'hidden' : 'visible',
           },
           Shadows.card,
@@ -226,16 +138,15 @@ export const GardenBox: React.FC<GardenBoxProps> = ({
       >
         {children}
       </View>
-      <GardenSprouts variant={variant} align={align} />
     </View>
   );
 };
 
-export const GardenCard: React.FC<Omit<GardenBoxProps, 'tone'> & { tone?: 'hero' | 'surface' | 'grouped' }> = ({
-  variant = 'minimal',
-  tone = 'surface',
-  ...props
-}) => <GardenBox variant={variant} tone={tone} {...props} />;
+export const GardenCard: React.FC<
+  Omit<GardenBoxProps, 'tone'> & { tone?: 'hero' | 'surface' | 'grouped' }
+> = ({ variant = 'minimal', tone = 'surface', ...props }) => (
+  <GardenBox variant={variant} tone={tone} {...props} />
+);
 
 interface GardenButtonProps extends Omit<PressableProps, 'style' | 'children'> {
   variant?: 'primary' | 'secondary' | 'outline' | 'danger';
@@ -249,11 +160,10 @@ interface GardenButtonProps extends Omit<PressableProps, 'style' | 'children'> {
 }
 
 /**
- * Shared Nature UI button with SpringPressable motion and aligned top-border Lottie sprout.
+ * Clean tactile button with SpringPressable micro-interaction.
  */
 export const GardenButton: React.FC<GardenButtonProps> = ({
   variant = 'primary',
-  sproutAlign = 'right',
   icon,
   label,
   loading = false,
@@ -300,11 +210,11 @@ export const GardenButton: React.FC<GardenButtonProps> = ({
           borderWidth: variant === 'secondary' || variant === 'outline' ? 1 : 0,
           opacity: disabled ? 0.6 : 1,
         },
+        variant === 'primary' ? Shadows.card : undefined,
         style,
       ]}
       {...rest}
     >
-      {sproutAlign !== 'none' && <GardenSprouts variant="chip" align={sproutAlign} />}
       {children ?? (
         <>
           {loading ? (
@@ -329,7 +239,7 @@ interface GardenModalCardProps {
 }
 
 /**
- * Shared modal/bottom-sheet container with consistent top-border Lottie sprouts.
+ * Clean modal/bottom-sheet container matching the Botanical Pastel surface language.
  */
 export const GardenModalCard: React.FC<GardenModalCardProps> = ({ children, style }) => {
   const { colors } = useTheme();
@@ -337,11 +247,11 @@ export const GardenModalCard: React.FC<GardenModalCardProps> = ({ children, styl
     <View
       style={[
         styles.modalCard,
-        { backgroundColor: colors.surface, borderColor: colors.border },
+        { backgroundColor: colors.surfaceElevated, borderColor: colors.border },
+        Shadows.hero,
         style,
       ]}
     >
-      <GardenSprouts variant="modal" />
       {children}
     </View>
   );
@@ -350,58 +260,16 @@ export const GardenModalCard: React.FC<GardenModalCardProps> = ({ children, styl
 const styles = StyleSheet.create({
   outerWrap: {
     position: 'relative',
-    overflow: 'visible',
   },
   box: {
-    borderWidth: 1.5,
-  },
-  layer: {
-    overflow: 'visible',
-    zIndex: 10,
-  },
-  // Lottie intrinsic aspect ratios:
-  // sprout_top: 120x70 (1.71), grass-left: 160x140 (1.14), grass-right: 150x80 (1.875)
-  sproutTopSize: {
-    width: 44,
-    height: 26,
-  },
-  sproutTopSmallSize: {
-    width: 36,
-    height: 21,
-  },
-  grassLeftSize: {
-    width: 46,
-    height: 40,
-  },
-  grassLeftSmallSize: {
-    width: 38,
-    height: 33,
-  },
-  grassRightSize: {
-    width: 48,
-    height: 26,
-  },
-  grassRightSmallSize: {
-    width: 40,
-    height: 21,
-  },
-  chipSproutSize: {
-    width: 26,
-    height: 15,
-  },
-  chipRightGrassSize: {
-    width: 30,
-    height: 16,
-  },
-
-  modalCard: {
-    position: 'relative',
-    overflow: 'visible',
     borderWidth: 1,
   },
-  buttonBase: {
+  modalCard: {
     position: 'relative',
-    overflow: 'visible',
+    borderWidth: 1,
+    borderRadius: Radius.xl,
+  },
+  buttonBase: {
     minHeight: TouchTarget.minSize,
     borderRadius: Radius.lg,
     flexDirection: 'row',
@@ -413,60 +281,5 @@ const styles = StyleSheet.create({
   buttonText: {
     fontSize: 14,
     fontWeight: '700',
-  },
-  // Positions — anchored flush on the border so stems never float above it
-  topLeftSprout: {
-    position: 'absolute',
-    top: -21,
-    left: 18,
-  },
-  inputTopLeftSprout: {
-    position: 'absolute',
-    top: -17,
-    left: 20,
-  },
-  topRightGrass: {
-    position: 'absolute',
-    top: -17,
-    right: 16,
-  },
-  bottomLeftGrass: {
-    position: 'absolute',
-    bottom: -4,
-    left: -8,
-  },
-  bottomRightGrass: {
-    position: 'absolute',
-    bottom: -3,
-    right: 14,
-  },
-
-  // Modal / Bottom-sheet top-border lush arrangement
-  modalTopLeftGrass: {
-    position: 'absolute',
-    top: -34,
-    left: 14,
-  },
-  modalTopCenterSprout: {
-    position: 'absolute',
-    top: -21,
-    left: '44%',
-  },
-  modalTopRightGrass: {
-    position: 'absolute',
-    top: -20,
-    right: 14,
-  },
-
-  // Compact chip / filter / button top-border sprouts (inset past corner radius)
-  chipTopLeft: {
-    position: 'absolute',
-    top: -12,
-    left: 16,
-  },
-  chipTopRight: {
-    position: 'absolute',
-    top: -12,
-    right: 16,
   },
 });

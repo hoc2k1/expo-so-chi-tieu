@@ -98,7 +98,6 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
 
                 <GardenButton
                   variant={type === 'danger' ? 'danger' : 'primary'}
-                  sproutAlign="right"
                   label={confirmText}
                   onPress={onConfirm}
                   style={[
@@ -131,14 +130,13 @@ const createStyles = (colors: ThemeColors) =>
       maxWidth: 360,
       backgroundColor: colors.surfaceElevated,
       borderRadius: Radius.xl,
-      borderWidth: 1.5,
-      borderColor: colors.borderStrong,
-      overflow: 'visible',
+      borderWidth: 1,
+      borderColor: colors.border,
       padding: Spacing.xl,
       alignItems: 'center',
       shadowColor: '#000',
       shadowOffset: { width: 0, height: 10 },
-      shadowOpacity: 0.28,
+      shadowOpacity: 0.22,
       shadowRadius: 18,
       elevation: 12,
     },
@@ -171,7 +169,7 @@ const createStyles = (colors: ThemeColors) =>
       flex: 1,
       minHeight: TouchTarget.minSize,
       backgroundColor: colors.surfaceSecondary,
-      borderRadius: Radius.md,
+      borderRadius: Radius.pill,
       borderWidth: 1,
       borderColor: colors.border,
       alignItems: 'center',
@@ -185,8 +183,7 @@ const createStyles = (colors: ThemeColors) =>
     confirmBtn: {
       flex: 1,
       minHeight: TouchTarget.minSize,
-      borderRadius: Radius.md,
-      overflow: 'visible',
+      borderRadius: Radius.pill,
       alignItems: 'center',
       justifyContent: 'center',
       paddingHorizontal: Spacing.md,

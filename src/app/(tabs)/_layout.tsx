@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../../contexts/AppContext';
-import { useTheme } from '../../constants/theme';
+import { Shadows, useTheme } from '../../constants/theme';
 import { AnimatedTabIcon } from '../../components/Motion';
 
 export default function TabLayout() {
@@ -17,13 +17,11 @@ export default function TabLayout() {
       screenOptions={{
         headerStyle: {
           backgroundColor: colors.background,
-          borderBottomWidth: 1,
-          borderBottomColor: colors.border,
         },
         headerShadowVisible: false,
         headerTitleStyle: {
-          fontWeight: '700',
-          fontSize: 18,
+          fontWeight: '800',
+          fontSize: 19,
           color: colors.text,
         },
         headerTintColor: colors.text,
@@ -31,21 +29,24 @@ export default function TabLayout() {
           backgroundColor: colors.tabBarBg,
           borderTopWidth: 1,
           borderTopColor: colors.border,
-          height: 62 + insets.bottom,
-          paddingBottom: Math.max(insets.bottom, 8),
-          paddingTop: 6,
+          height: 64 + insets.bottom,
+          paddingBottom: Math.max(insets.bottom, 10),
+          paddingTop: 8,
+          ...Shadows.tabBar,
         },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.tabBarInactive,
         tabBarLabelStyle: {
           fontSize: 11,
           fontWeight: '600',
+          marginTop: 2,
         },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
+          headerShown: false,
           title: 'Tổng quan',
           tabBarLabel: 'Tổng quan',
           tabBarIcon: ({ color, focused, size }) => (

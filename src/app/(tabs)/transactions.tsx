@@ -24,7 +24,7 @@ import { usePullToRefresh } from '../../hooks/usePullToRefresh';
 import { MultiSelectGridModal } from '../../components/MultiSelectGridModal';
 import { DateRangePickerModal } from '../../components/DateRangePickerModal';
 import { ConfirmModal } from '../../components/ConfirmModal';
-import { GardenBox, GardenButton, GardenSprouts } from '../../components/GardenDecor';
+import { BotanicalBackground, GardenBox, GardenButton } from '../../components/GardenDecor';
 import { ChibiCategoryBadge, FadeInUpView } from '../../components/Motion';
 import { TransactionDetailModal } from '../../components/TransactionDetailModal';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -161,8 +161,9 @@ export default function TransactionsScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
+      <BotanicalBackground />
       {/* Search + Add Row */}
-      <View style={[styles.topSearchBarRow, { paddingTop: Spacing.md }]}>
+      <View style={[styles.topSearchBarRow, { paddingTop: Spacing.xs }]}>
         <GardenBox variant="input" style={{ flex: 1 }} contentStyle={styles.searchBar}>
           <Ionicons name="search" size={18} color={colors.primary} />
           <TextInput
@@ -188,18 +189,16 @@ export default function TransactionsScreen() {
 
         <GardenButton
           variant="primary"
-          sproutAlign="right"
           icon="add"
           label="Thêm"
           onPress={() => router.push('/modal/manual-transaction')}
-          style={{ paddingHorizontal: Spacing.md, borderRadius: Radius.md }}
+          style={{ paddingHorizontal: Spacing.md, borderRadius: Radius.pill }}
         />
       </View>
 
       {/* Filter Controls */}
       <View style={styles.filterGroup}>
         <View style={styles.typeFilterRow}>
-          <GardenSprouts variant="chip" align="left" />
           <Pressable
             style={[styles.filterChip, selectedType === 'all' && styles.filterChipActive]}
             onPress={() => setTransactionFilter((prev) => ({ ...prev, type: 'all' }))}
@@ -263,7 +262,6 @@ export default function TransactionsScreen() {
           value={selectedTimeRange}
           onChange={(t) => setTransactionFilter((prev) => ({ ...prev, timeRange: t }))}
           onCustomPress={() => setShowDateModal(true)}
-          sproutAlign="right"
         />
 
         <FilterDropdownRow
@@ -571,7 +569,7 @@ const createStyles = (colors: ThemeColors) =>
     typeFilterRow: {
       flexDirection: 'row',
       backgroundColor: colors.surface,
-      borderRadius: Radius.md,
+      borderRadius: Radius.pill,
       padding: Spacing.xs,
       borderWidth: 1,
       borderColor: colors.border,
@@ -582,7 +580,7 @@ const createStyles = (colors: ThemeColors) =>
       minHeight: 36,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: Radius.sm,
+      borderRadius: Radius.pill,
     },
     filterChipActive: {
       backgroundColor: colors.primary,
@@ -664,7 +662,7 @@ const createStyles = (colors: ThemeColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: colors.surface,
-      borderRadius: Radius.lg,
+      borderRadius: Radius.xl,
       borderWidth: 1,
       borderColor: colors.border,
       marginBottom: Spacing.sm,

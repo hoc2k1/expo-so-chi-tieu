@@ -2,7 +2,6 @@ import React, { useMemo } from 'react';
 import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Category, TimeRangePreset } from '../../models/types';
-import { GardenSprouts } from '../GardenDecor';
 import {
   useTheme,
   ThemeColors,
@@ -30,14 +29,12 @@ export const TimeRangeBar: React.FC<TimeRangeBarProps> = ({
   value,
   onChange,
   onCustomPress,
-  sproutAlign = 'right',
 }) => {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   return (
     <View style={styles.timeRangeBar}>
-      <GardenSprouts variant="chip" align={sproutAlign} />
       {TIME_RANGE_PRESETS.map((t) => {
         const isSelected = value === t.id;
         return (
@@ -93,7 +90,6 @@ export const FilterDropdownRow: React.FC<FilterDropdownRowProps> = ({
         ]}
         onPress={onOpenBankModal}
       >
-        <GardenSprouts variant="chip" align="left" />
         <Ionicons
           name="business-outline"
           size={14}
@@ -125,7 +121,6 @@ export const FilterDropdownRow: React.FC<FilterDropdownRowProps> = ({
         ]}
         onPress={onOpenCategoryModal}
       >
-        <GardenSprouts variant="chip" align="right" />
         <Ionicons
           name="pricetag-outline"
           size={14}
@@ -259,14 +254,14 @@ const createStyles = (colors: ThemeColors) =>
       minHeight: 36,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: Radius.sm,
+      borderRadius: Radius.pill,
       backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.border,
     },
     timeBtnActive: {
       backgroundColor: colors.primarySoft,
-      borderColor: colors.primary,
+      borderColor: colors.primaryBorder,
     },
     timeBtnText: {
       color: colors.textSecondary,
@@ -289,10 +284,10 @@ const createStyles = (colors: ThemeColors) =>
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: colors.surface,
-      borderRadius: Radius.md,
+      borderRadius: Radius.pill,
       borderWidth: 1,
       borderColor: colors.border,
-      paddingHorizontal: Spacing.sm,
+      paddingHorizontal: Spacing.md,
       gap: 4,
     },
     dropdownBtnActiveBank: {

@@ -3,59 +3,63 @@ import { Platform, useColorScheme } from 'react-native';
 import { ThemeMode } from '../models/types';
 
 /**
- * Layer 1: Primitive Design Tokens — Nature UI Minimalist (Strawberry Garden)
+ * Layer 1: Primitive Design Tokens — Botanical Pastel (Strawberry Garden)
  * Raw palette values — never reference directly in screens/components.
  */
 export const Primitives = {
   cream: {
     50: '#FFFFFF',
-    100: '#FAFAF2', // Core Nature UI cream background
-    200: '#F3F6EC', // Soft meadow cream surface
+    100: '#F9F9F2', // Warm botanical cream canvas
+    200: '#F2F5EC', // Soft sage-tinted surface
     300: '#E5EEDB', // Gentle leaf-tinted surface
   },
   leaf: {
     100: '#EAF4DF',
-    200: '#D4E7BE',
-    300: '#A8CC83', // Core Nature UI light green border
-    400: '#8AB963',
-    500: '#6FA34B',
-    600: '#588B3A',
-    700: '#426B2B',
+    200: '#D3EBB9',
+    300: '#A8CC83',
+    400: '#85C466',
+    500: '#65B54D', // Fresh crisp strawberry-leaf green
+    600: '#4B9B3B',
+    700: '#39792D',
   },
   moss: {
-    950: '#151A15', // Dark mode serene forest background
-    900: '#1D241D', // Dark mode surface
-    850: '#242E24', // Dark mode secondary surface
-    800: '#2B372B', // Dark mode elevated
-    700: '#2E3B2B', // Light mode primary text (deep earthy moss)
-    500: '#5D6E59', // Light mode secondary text
-    400: '#869682', // Muted text
-    300: '#BAC7B5', // Dark mode secondary text
-    100: '#F4F6EC', // Dark mode primary text (warm cream)
+    950: '#131A1D', // Dark mode serene nocturnal slate-forest background
+    900: '#1D252C', // Dark mode card surface
+    850: '#25303A', // Dark mode secondary surface
+    800: '#2B3844', // Dark mode elevated
+    700: '#232F25', // Light mode primary text (deep earthy ink)
+    500: '#5D6E5E', // Light mode secondary text
+    400: '#879687', // Muted text
+    300: '#B5C2CD', // Dark mode secondary text
+    100: '#F4F7F4', // Dark mode primary text
   },
   berry: {
-    100: '#FFE9EC',
-    400: '#F28B99',
-    500: '#E46A7A',
-    600: '#D45466',
+    100: '#FFE8EB',
+    400: '#F48A95',
+    500: '#E86B79',
+    600: '#DF5867',
   },
   honey: {
-    100: '#FFF6DE',
+    100: '#FFF4DA',
     400: '#F5C469',
-    600: '#C98924',
+    600: '#D48D22',
   },
   sky: {
-    100: '#E8F4FA',
-    400: '#87C1E5',
-    600: '#4287B5',
+    100: '#E6F4FC',
+    400: '#78C2EA',
+    600: '#428EC2',
+  },
+  lavender: {
+    100: '#F5E8FA',
+    400: '#D58AE8',
+    600: '#A955C2',
   },
   white: '#FFFFFF',
   black: '#000000',
 } as const;
 
 /**
- * Layer 2: Semantic Theme Tokens (Nature UI Minimalist — Light & Dark)
- * Cream #FAFAF2 + Light Leaf Border #A8CC83 + Gentle Green Shadow.
+ * Layer 2: Semantic Theme Tokens (Botanical Pastel — Light & Dark)
  */
 export const Colors = {
   light: {
@@ -67,108 +71,146 @@ export const Colors = {
     backgroundElement: Primitives.cream[200],
     backgroundSelected: Primitives.cream[300],
 
-    // Hero Card (Minimalist Garden Cream with Leaf Border)
-    heroBackground: '#F4F9EC',
-    heroSurface: 'rgba(168, 204, 131, 0.16)',
-    heroText: Primitives.moss[700],
-    heroTextMuted: Primitives.moss[500],
-    heroBorder: Primitives.leaf[300],
+    // Hero Card (Lush Meadow Pastel Gradient)
+    heroBackground: '#DCF0C8',
+    heroGradientStart: '#CEE9B3',
+    heroGradientEnd: '#E7F5D8',
+    heroHillBack: '#B8DE95',
+    heroHillFront: '#9FCE78',
+    heroSurface: 'rgba(255, 255, 255, 0.62)',
+    heroText: '#1F2D21',
+    heroTextMuted: '#4E6550',
+    heroBorder: 'rgba(133, 196, 102, 0.35)',
 
-    // Text (Earthy Moss — gentle & high contrast)
+    // Botanical Backdrop Silhouettes
+    backdropHill: '#E6F1D8',
+    backdropLeaf: '#BBDCA0',
+    backdropSparkle: '#F6CF75',
+
+    // Text
     text: Primitives.moss[700],
     textSecondary: Primitives.moss[500],
     textMuted: Primitives.moss[400],
     textInverse: Primitives.white,
 
-    // Borders & Dividers
-    border: '#DCE9CD',
-    borderStrong: Primitives.leaf[300],
-    divider: '#ECF3E3',
+    // Borders & Dividers (Soft, unobtrusive hairlines)
+    border: 'rgba(143, 178, 114, 0.18)',
+    borderStrong: 'rgba(133, 196, 102, 0.42)',
+    divider: '#EEF3E7',
 
-    // Brand / Primary (Fresh Garden Leaf)
+    // Brand / Primary
     primary: Primitives.leaf[500],
-    primarySoft: 'rgba(111, 163, 75, 0.12)',
-    primaryBorder: 'rgba(168, 204, 131, 0.55)',
+    primarySoft: 'rgba(101, 181, 77, 0.12)',
+    primaryBorder: 'rgba(101, 181, 77, 0.32)',
     onPrimary: Primitives.white,
 
     // Semantic Fintech Status
     income: Primitives.leaf[600],
-    incomeSoft: 'rgba(88, 139, 58, 0.12)',
-    incomeBorder: 'rgba(168, 204, 131, 0.45)',
+    incomeSoft: 'rgba(75, 155, 59, 0.12)',
+    incomeBorder: 'rgba(75, 155, 59, 0.30)',
 
     expense: Primitives.berry[600],
-    expenseSoft: 'rgba(212, 84, 102, 0.11)',
-    expenseBorder: 'rgba(212, 84, 102, 0.28)',
+    expenseSoft: 'rgba(223, 88, 103, 0.11)',
+    expenseBorder: 'rgba(223, 88, 103, 0.26)',
 
     warning: Primitives.honey[600],
-    warningSoft: 'rgba(201, 137, 36, 0.12)',
-    warningBorder: 'rgba(201, 137, 36, 0.28)',
+    warningSoft: 'rgba(212, 141, 34, 0.12)',
+    warningBorder: 'rgba(212, 141, 34, 0.28)',
 
     info: Primitives.sky[600],
-    infoSoft: 'rgba(66, 135, 181, 0.11)',
-    infoBorder: 'rgba(66, 135, 181, 0.26)',
+    infoSoft: 'rgba(66, 142, 194, 0.12)',
+    infoBorder: 'rgba(66, 142, 194, 0.26)',
+
+    // Quick-action Pastel Tints
+    quickGreen: '#55A843',
+    quickGreenBg: '#E3F4DC',
+    quickBlue: '#4893CC',
+    quickBlueBg: '#E3F1FB',
+    quickCoral: '#DF6858',
+    quickCoralBg: '#FCE8E3',
+    quickPurple: '#A65AC2',
+    quickPurpleBg: '#F4E5FA',
 
     // Overlays & Controls
-    scrim: 'rgba(30, 42, 28, 0.42)',
+    scrim: 'rgba(25, 35, 26, 0.44)',
     tabBarBg: Primitives.cream[50],
-    tabBarInactive: Primitives.moss[400],
+    tabBarInactive: '#8F9B8E',
     switchTrackOff: '#D7E2CC',
   },
   dark: {
-    // Surfaces & Backgrounds (Crisp Deep Forest — high contrast & clear elevation)
-    background: '#0E1210',
-    surface: '#171E1A',
-    surfaceSecondary: '#1F2924',
-    surfaceElevated: '#27342D',
-    backgroundElement: '#1F2924',
-    backgroundSelected: '#243A2C',
+    // Surfaces & Backgrounds (Crisp Nocturnal Slate-Forest)
+    background: Primitives.moss[950],
+    surface: Primitives.moss[900],
+    surfaceSecondary: Primitives.moss[850],
+    surfaceElevated: Primitives.moss[800],
+    backgroundElement: Primitives.moss[850],
+    backgroundSelected: '#2A3B36',
 
-    // Hero Card (Deep Emerald Garden)
-    heroBackground: '#16241C',
-    heroSurface: 'rgba(108, 208, 112, 0.14)',
-    heroText: '#F3F7F4',
-    heroTextMuted: '#A8B9AE',
-    heroBorder: '#3A6648',
+    // Hero Card (Deep Sage-Forest Meadow)
+    heroBackground: '#2E4535',
+    heroGradientStart: '#3D5B45',
+    heroGradientEnd: '#273C2E',
+    heroHillBack: '#314F39',
+    heroHillFront: '#466D4E',
+    heroSurface: 'rgba(15, 24, 19, 0.38)',
+    heroText: '#F4F8F5',
+    heroTextMuted: '#BFD1C2',
+    heroBorder: 'rgba(116, 209, 102, 0.24)',
 
-    // Text (Crisp Off-White & Balanced Cool-Moss Neutrals)
-    text: '#F3F7F4',
-    textSecondary: '#B2C2B7',
-    textMuted: '#7E9285',
-    textInverse: '#0C120E',
+    // Botanical Backdrop Silhouettes
+    backdropHill: '#1A2624',
+    backdropLeaf: '#2C4235',
+    backdropSparkle: '#E9C46A',
 
-    // Borders & Dividers (Clearly Defined)
-    border: '#2A3830',
-    borderStrong: '#3E5948',
-    divider: '#222E27',
+    // Text
+    text: '#F2F6F8',
+    textSecondary: '#A8B6C2',
+    textMuted: '#788896',
+    textInverse: '#10171A',
 
-    // Brand / Primary (Vibrant Fresh Leaf Green)
-    primary: '#6CD070',
-    primarySoft: 'rgba(108, 208, 112, 0.16)',
-    primaryBorder: 'rgba(108, 208, 112, 0.45)',
-    onPrimary: '#0B140D',
+    // Borders & Dividers
+    border: 'rgba(255, 255, 255, 0.08)',
+    borderStrong: 'rgba(116, 209, 102, 0.34)',
+    divider: 'rgba(255, 255, 255, 0.06)',
 
-    // Semantic Fintech Status (Crisp, Vivid & Legible)
-    income: '#4ADE80',
-    incomeSoft: 'rgba(74, 222, 128, 0.16)',
-    incomeBorder: 'rgba(74, 222, 128, 0.38)',
+    // Brand / Primary
+    primary: '#72D165',
+    primarySoft: 'rgba(114, 209, 101, 0.16)',
+    primaryBorder: 'rgba(114, 209, 101, 0.38)',
+    onPrimary: '#0E1911',
 
-    expense: '#FB7185',
-    expenseSoft: 'rgba(251, 113, 133, 0.16)',
-    expenseBorder: 'rgba(251, 113, 133, 0.38)',
+    // Semantic Fintech Status
+    income: '#64DF75',
+    incomeSoft: 'rgba(100, 223, 117, 0.16)',
+    incomeBorder: 'rgba(100, 223, 117, 0.34)',
+
+    expense: '#FF7586',
+    expenseSoft: 'rgba(255, 117, 134, 0.16)',
+    expenseBorder: 'rgba(255, 117, 134, 0.34)',
 
     warning: '#FBBF24',
     warningSoft: 'rgba(251, 191, 36, 0.16)',
-    warningBorder: 'rgba(251, 191, 36, 0.38)',
+    warningBorder: 'rgba(251, 191, 36, 0.34)',
 
-    info: '#38BDF8',
-    infoSoft: 'rgba(56, 189, 248, 0.16)',
-    infoBorder: 'rgba(56, 189, 248, 0.38)',
+    info: '#5BC0F8',
+    infoSoft: 'rgba(91, 192, 248, 0.16)',
+    infoBorder: 'rgba(91, 192, 248, 0.34)',
+
+    // Quick-action Pastel Tints (Translucent Frosted Glass Glow)
+    quickGreen: '#75D468',
+    quickGreenBg: 'rgba(117, 212, 104, 0.16)',
+    quickBlue: '#69C0F8',
+    quickBlueBg: 'rgba(105, 192, 248, 0.16)',
+    quickCoral: '#F78E78',
+    quickCoralBg: 'rgba(247, 142, 120, 0.16)',
+    quickPurple: '#CC8BF2',
+    quickPurpleBg: 'rgba(204, 139, 242, 0.16)',
 
     // Overlays & Controls
-    scrim: 'rgba(4, 8, 6, 0.78)',
-    tabBarBg: '#141A16',
-    tabBarInactive: '#7E9285',
-    switchTrackOff: '#2E3D34',
+    scrim: 'rgba(5, 9, 12, 0.78)',
+    tabBarBg: '#192127',
+    tabBarInactive: '#7A8996',
+    switchTrackOff: '#2F3D48',
   },
 } as const;
 
@@ -301,15 +343,15 @@ export const TouchTarget = {
 } as const;
 
 /**
- * Soft Leaf-Green Tinted Shadows (Nature UI Minimalist)
+ * Soft Floating Shadows (Botanical Pastel UI)
  */
 export const Shadows = {
   card: Platform.select({
     ios: {
-      shadowColor: '#7DA862',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.1,
-      shadowRadius: 12,
+      shadowColor: '#2B3E28',
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.06,
+      shadowRadius: 16,
     },
     android: {
       elevation: 2,
@@ -318,13 +360,25 @@ export const Shadows = {
   }),
   hero: Platform.select({
     ios: {
-      shadowColor: '#7DA862',
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.14,
-      shadowRadius: 16,
+      shadowColor: '#4A7539',
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.12,
+      shadowRadius: 20,
     },
     android: {
       elevation: 3,
+    },
+    default: {},
+  }),
+  tabBar: Platform.select({
+    ios: {
+      shadowColor: '#1E2D1C',
+      shadowOffset: { width: 0, height: -4 },
+      shadowOpacity: 0.05,
+      shadowRadius: 12,
+    },
+    android: {
+      elevation: 6,
     },
     default: {},
   }),

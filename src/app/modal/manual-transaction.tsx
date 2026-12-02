@@ -552,7 +552,6 @@ export default function ManualTransactionModal() {
 
         <GardenButton
           variant="primary"
-          sproutAlign="both"
           icon="checkmark-circle"
           label={editingTx ? 'Cập nhật giao dịch' : 'Lưu giao dịch'}
           onPress={handleSave}
@@ -585,8 +584,8 @@ const createStyles = (colors: ThemeColors) =>
     },
     section: {
       backgroundColor: colors.surface,
-      borderRadius: Radius.md,
-      padding: Spacing.md,
+      borderRadius: Radius.xl,
+      padding: Spacing.base,
       marginBottom: Spacing.base,
       borderWidth: 1,
       borderColor: colors.border,
@@ -881,7 +880,7 @@ const createStyles = (colors: ThemeColors) =>
       alignItems: 'center',
       justifyContent: 'center',
       paddingVertical: 14,
-      borderRadius: Radius.md,
+      borderRadius: Radius.pill,
       gap: Spacing.sm,
       marginTop: Spacing.sm,
     },

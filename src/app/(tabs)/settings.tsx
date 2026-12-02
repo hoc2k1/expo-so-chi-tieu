@@ -20,7 +20,7 @@ import { StorageService } from '../../services/storage';
 import { exportTransactionsToCsv } from '../../services/csvExporter';
 import { formatDateTime } from '../../utils/formatters';
 import { ConfirmModal } from '../../components/ConfirmModal';
-import { GardenButton, GardenCard } from '../../components/GardenDecor';
+import { BotanicalBackground, GardenButton, GardenCard } from '../../components/GardenDecor';
 import { FadeInUpView } from '../../components/Motion';
 import { OtaHistoryModal } from '../../components/OtaHistoryModal';
 import { SettingRow } from '../../components/ui/SettingRow';
@@ -212,6 +212,7 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
+      <BotanicalBackground />
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.content}
@@ -466,21 +467,19 @@ export default function SettingsScreen() {
             <View style={styles.updateButtonsRow}>
               <GardenButton
                 variant="primary"
-                sproutAlign="left"
                 icon="cloud-download-outline"
                 label={isCheckingUpdate ? 'Đang kiểm tra...' : 'Kiểm tra cập nhật'}
                 loading={isCheckingUpdate}
                 onPress={handleCheckAndApplyUpdate}
-                style={{ flex: 2, borderRadius: Radius.md }}
+                style={{ flex: 2, borderRadius: Radius.pill }}
               />
 
               <GardenButton
                 variant="secondary"
-                sproutAlign="right"
                 icon="list-outline"
                 label="Lịch sử"
                 onPress={() => setShowUpdateModal(true)}
-                style={{ flex: 1, borderRadius: Radius.md }}
+                style={{ flex: 1, borderRadius: Radius.pill }}
                 textStyle={{ fontSize: 13 }}
               />
             </View>
@@ -559,9 +558,9 @@ const createStyles = (colors: ThemeColors) =>
       gap: Spacing.md,
     },
     rowIconBox: {
-      width: 38,
-      height: 38,
-      borderRadius: Radius.md,
+      width: 40,
+      height: 40,
+      borderRadius: 20,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -583,7 +582,7 @@ const createStyles = (colors: ThemeColors) =>
       backgroundColor: colors.warning,
       paddingHorizontal: Spacing.md,
       minHeight: TouchTarget.minSize - 6,
-      borderRadius: Radius.md,
+      borderRadius: Radius.pill,
       alignItems: 'center',
       justifyContent: 'center',
     },

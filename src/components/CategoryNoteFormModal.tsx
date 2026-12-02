@@ -379,7 +379,6 @@ const CategoryNoteFormContent: React.FC<
         </TouchableOpacity>
         <GardenButton
           variant="primary"
-          sproutAlign="right"
           icon={isEditing ? 'checkmark' : 'add'}
           label={isEditing ? 'Lưu thay đổi' : 'Thêm mới'}
           onPress={handleSubmit}
@@ -633,7 +632,7 @@ const createStyles = (colors: ThemeColors) =>
     cancelBtn: {
       flex: 1,
       paddingVertical: 12,
-      borderRadius: 10,
+      borderRadius: 9999,
       backgroundColor: colors.surfaceSecondary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -649,8 +648,7 @@ const createStyles = (colors: ThemeColors) =>
       flex: 2,
       flexDirection: 'row',
       paddingVertical: 12,
-      borderRadius: 10,
-      overflow: 'visible',
+      borderRadius: 9999,
       backgroundColor: colors.primary,
       alignItems: 'center',
       justifyContent: 'center',

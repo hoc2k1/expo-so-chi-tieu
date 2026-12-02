@@ -118,18 +118,20 @@ interface ChibiCategoryBadgeProps {
   icon: string;
   color: string;
   size?: number;
+  shape?: 'circle' | 'squircle';
 }
 
 /**
- * Cute pastel sticker-style rounded icon badge for categories.
+ * Soft pastel sticker-style icon badge for categories and transactions.
  */
 export const ChibiCategoryBadge: React.FC<ChibiCategoryBadgeProps> = ({
   icon,
   color,
   size = 42,
+  shape = 'circle',
 }) => {
-  const iconSize = Math.round(size * 0.48);
-  const radius = Math.round(size * 0.38);
+  const iconSize = Math.round(size * 0.46);
+  const radius = shape === 'circle' ? Math.round(size / 2) : Math.round(size * 0.36);
 
   return (
     <View
@@ -137,9 +139,9 @@ export const ChibiCategoryBadge: React.FC<ChibiCategoryBadgeProps> = ({
         width: size,
         height: size,
         borderRadius: radius,
-        backgroundColor: `${color}1F`,
-        borderWidth: 1.5,
-        borderColor: `${color}45`,
+        backgroundColor: `${color}1D`,
+        borderWidth: 1,
+        borderColor: `${color}2E`,
         alignItems: 'center',
         justifyContent: 'center',
       }}

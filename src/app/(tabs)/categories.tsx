@@ -15,7 +15,7 @@ import { CategoryNoteFormModal } from '../../components/CategoryNoteFormModal';
 import { DraggableReorderList } from '../../components/DraggableReorderList';
 import { ConfirmModal } from '../../components/ConfirmModal';
 import { ChibiCategoryBadge, FadeInUpView } from '../../components/Motion';
-import { GardenButton, GardenCard, GardenSprouts } from '../../components/GardenDecor';
+import { BotanicalBackground, GardenButton, GardenCard } from '../../components/GardenDecor';
 import { TypeSwitcher } from '../../components/ui/TypeSwitcher';
 import { RowActionButtons } from '../../components/ui/RowActionButtons';
 import { SettingRow } from '../../components/ui/SettingRow';
@@ -169,10 +169,10 @@ export default function CategoriesManageScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
+      <BotanicalBackground />
       {/* Top Segmented Tabs + Add Button */}
       <View style={styles.topBar}>
         <View style={styles.segmentBar}>
-          <GardenSprouts variant="chip" align="left" />
           <Pressable
             style={[styles.segmentBtn, activeTab === 'category' && styles.segmentBtnActive]}
             onPress={() => setActiveTab('category')}
@@ -214,11 +214,10 @@ export default function CategoriesManageScreen() {
 
         <GardenButton
           variant="primary"
-          sproutAlign="right"
           icon="add"
           label="Thêm"
           onPress={openAddModal}
-          style={{ paddingHorizontal: Spacing.md }}
+          style={{ paddingHorizontal: Spacing.md, borderRadius: Radius.pill }}
         />
       </View>
 
@@ -413,7 +412,7 @@ const createStyles = (colors: ThemeColors) =>
       flex: 1,
       flexDirection: 'row',
       backgroundColor: colors.surface,
-      borderRadius: Radius.md,
+      borderRadius: Radius.pill,
       padding: Spacing.xs,
       borderWidth: 1,
       borderColor: colors.border,
@@ -425,7 +424,7 @@ const createStyles = (colors: ThemeColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: Radius.sm,
+      borderRadius: Radius.pill,
       gap: 6,
     },
     segmentBtnActive: {

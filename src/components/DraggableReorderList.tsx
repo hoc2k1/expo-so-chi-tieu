@@ -176,7 +176,7 @@ function DraggableRow<T extends { id: string }>({
     >
       <GestureDetector gesture={panGesture}>
         <View style={styles.dragHandle} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
-          <Ionicons name="reorder-three" size={22} color="#64748B" />
+          <Ionicons name="reorder-three" size={22} color={colors.textMuted} />
         </View>
       </GestureDetector>
       <View style={styles.rowBody}>{renderContent(item)}</View>
@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
     right: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: Radius.md,
+    borderRadius: Radius.lg,
     borderWidth: 1,
     paddingRight: 10,
   },

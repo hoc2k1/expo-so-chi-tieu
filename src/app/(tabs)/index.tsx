@@ -16,10 +16,11 @@ import { formatCurrency, formatRelativeTime } from '../../utils/formatters';
 import { useCategoryMap } from '../../hooks/useFilterOptions';
 import { usePullToRefresh } from '../../hooks/usePullToRefresh';
 import { ConfirmModal } from '../../components/ConfirmModal';
-import { GardenButton, GardenSprouts } from '../../components/GardenDecor';
+import { BotanicalBackground } from '../../components/GardenDecor';
 import { ChibiCategoryBadge, FadeInUpView, SpringPressable } from '../../components/Motion';
 import { HeroBalanceCard } from '../../components/HeroBalanceCard';
 import { PendingTransactionCard } from '../../components/PendingTransactionCard';
+import { PieChartSvg, PieSliceItem } from '../../components/PieChartSvg';
 import { EmptyState } from '../../components/ui/EmptyState';
 import {
   useTheme,
@@ -30,6 +31,68 @@ import {
   TouchTarget,
   Shadows,
 } from '../../constants/theme';
+
+interface QuickActionTileProps {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  color: string;
+  bgColor: string;
+  onPress: () => void;
+}
+
+const QuickActionTile: React.FC<QuickActionTileProps> = ({
+  icon,
+  label,
+  color,
+  bgColor,
+  onPress,
+}) => {
+  const { colors } = useTheme();
+  return (
+    <SpringPressable
+      style={quickStyles.tile}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+    >
+      <View
+        style={[
+          quickStyles.circle,
+          {
+            backgroundColor: bgColor,
+            borderColor: `${color}2E`,
+          },
+        ]}
+      >
+        <Ionicons name={icon} size={23} color={color} />
+      </View>
+      <Text style={[quickStyles.label, { color: colors.text }]} numberOfLines={1}>
+        {label}
+      </Text>
+    </SpringPressable>
+  );
+};
+
+const quickStyles = StyleSheet.create({
+  tile: {
+    flex: 1,
+    alignItems: 'center',
+    gap: Spacing.xs + 2,
+  },
+  circle: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  label: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+});
 
 export default function OverviewScreen() {
   const {
@@ -60,28 +123,62 @@ export default function OverviewScreen() {
     onConfirm: () => Promise<void>;
   } | null>(null);
 
-  const { monthlyIncome, monthlyExpense, monthlyBalance, currentMonthLabel } = useMemo(() => {
+  const {
+    monthlyIncome,
+    monthlyExpense,
+    monthlyBalance,
+    currentMonthLabel,
+    expenseSlices,
+  } = useMemo(() => {
     const now = new Date();
     const curMonth = now.getMonth();
     const curYear = now.getFullYear();
 
     let inc = 0;
     let exp = 0;
+    const catTotals: Record<string, { name: string; total: number; count: number; color: string }> = {};
+
     for (const tx of transactions) {
       const d = new Date(tx.timestamp);
       if (d.getMonth() === curMonth && d.getFullYear() === curYear) {
-        if (tx.type === 'income') inc += tx.amount;
-        else exp += tx.amount;
+        if (tx.type === 'income') {
+          inc += tx.amount;
+        } else {
+          exp += tx.amount;
+          if (!catTotals[tx.categoryId]) {
+            const cat = categoryMap[tx.categoryId];
+            catTotals[tx.categoryId] = {
+              name: tx.categoryName || cat?.name || 'Khác',
+              total: 0,
+              count: 0,
+              color: cat?.color || colors.expense,
+            };
+          }
+          catTotals[tx.categoryId].total += tx.amount;
+          catTotals[tx.categoryId].count += 1;
+        }
       }
     }
+
+    const sortedSlices: PieSliceItem[] = Object.entries(catTotals)
+      .map(([categoryId, info]) => ({
+        categoryId,
+        categoryName: info.name,
+        total: info.total,
+        count: info.count,
+        color: info.color,
+        percentage: exp > 0 ? (info.total / exp) * 100 : 0,
+      }))
+      .sort((a, b) => b.total - a.total);
 
     return {
       monthlyIncome: inc,
       monthlyExpense: exp,
       monthlyBalance: inc - exp,
       currentMonthLabel: `Tháng ${curMonth + 1}/${curYear}`,
+      expenseSlices: sortedSlices,
     };
-  }, [transactions]);
+  }, [transactions, categoryMap, colors.expense]);
 
   const recentTransactions = useMemo(
     () => [...transactions].sort((a, b) => b.timestamp - a.timestamp).slice(0, 5),
@@ -157,20 +254,25 @@ export default function OverviewScreen() {
     setSelectedIds([]);
   };
 
-  const renderRecentTxRow = (tx: Transaction) => {
+  const renderRecentTxRow = (tx: Transaction, index: number) => {
     const isIncome = tx.type === 'income';
     const cat = categoryMap[tx.categoryId];
     const catColor = cat?.color || (isIncome ? colors.income : colors.expense);
     const catIcon = (cat?.icon || (isIncome ? 'arrow-down' : 'cart')) as any;
+    const isLast = index === recentTransactions.length - 1;
 
     return (
       <Pressable
         key={tx.id}
-        style={({ pressed }) => [styles.recentRow, pressed && { opacity: 0.78 }]}
+        style={({ pressed }) => [
+          styles.recentRow,
+          isLast && styles.recentRowLast,
+          pressed && { opacity: 0.76 },
+        ]}
         onPress={() => router.push('/(tabs)/transactions')}
         accessibilityRole="button"
       >
-        <ChibiCategoryBadge icon={catIcon} color={catColor} size={42} />
+        <ChibiCategoryBadge icon={catIcon} color={catColor} size={42} shape="circle" />
         <View style={styles.recentInfo}>
           <Text style={styles.recentTitle} numberOfLines={1}>
             {tx.note || tx.categoryName}
@@ -185,7 +287,7 @@ export default function OverviewScreen() {
             { color: isIncome ? colors.income : colors.expense },
           ]}
         >
-          {isIncome ? '+' : '-'}
+          {isIncome ? '+ ' : '- '}
           {formatCurrency(tx.amount)}
         </Text>
       </Pressable>
@@ -194,6 +296,22 @@ export default function OverviewScreen() {
 
   const ListHeader = (
     <View style={styles.headerSection}>
+      {/* Greeting Header */}
+      <View style={styles.greetingHeader}>
+        <View style={styles.greetingTextCol}>
+          <Text style={styles.greetingSub}>Xin chào! 👋</Text>
+          <Text style={styles.greetingTitle}>Sổ Chi Tiêu</Text>
+        </View>
+        <SpringPressable
+          style={styles.settingsIconBtn}
+          onPress={() => router.push('/(tabs)/settings')}
+          hitSlop={TouchTarget.hitSlop}
+          accessibilityLabel="Mở cài đặt"
+        >
+          <Ionicons name="settings-outline" size={20} color={colors.text} />
+        </SpringPressable>
+      </View>
+
       {Platform.OS === 'android' && !isPermissionGranted && (
         <View style={styles.permBanner}>
           <View style={styles.permIconBox}>
@@ -244,39 +362,51 @@ export default function OverviewScreen() {
         onOpenStatistics={() => router.push('/(tabs)/statistics')}
       />
 
-      <View style={styles.quickActionsRow}>
-        <GardenButton
-          variant="primary"
-          sproutAlign="left"
-          icon="add-circle"
-          label="Thêm giao dịch"
+      {/* 4 Pastel Quick Actions matching existing app screens/actions */}
+      <View style={styles.quickActionsGrid}>
+        <QuickActionTile
+          icon="wallet"
+          label="Thêm GD"
+          color={colors.quickGreen}
+          bgColor={colors.quickGreenBg}
           onPress={() => router.push('/modal/manual-transaction')}
-          style={{ flex: 1, borderRadius: Radius.pill }}
         />
-
+        <QuickActionTile
+          icon="bar-chart"
+          label="Thống kê"
+          color={colors.quickBlue}
+          bgColor={colors.quickBlueBg}
+          onPress={() => router.push('/(tabs)/statistics')}
+        />
         {Platform.OS === 'android' ? (
-          <GardenButton
-            variant="outline"
-            sproutAlign="right"
+          <QuickActionTile
             icon="sync"
             label="Đồng bộ"
+            color={colors.quickCoral}
+            bgColor={colors.quickCoralBg}
             onPress={() =>
               syncCachedNotifications({ forceRescan: true, showFeedbackToast: true })
             }
-            style={{ flex: 1, borderRadius: Radius.pill }}
           />
         ) : (
-          <GardenButton
-            variant="outline"
-            sproutAlign="right"
-            icon="receipt-outline"
+          <QuickActionTile
+            icon="receipt"
             label="Sổ giao dịch"
+            color={colors.quickCoral}
+            bgColor={colors.quickCoralBg}
             onPress={() => router.push('/(tabs)/transactions')}
-            style={{ flex: 1, borderRadius: Radius.pill }}
           />
         )}
+        <QuickActionTile
+          icon="pricetags"
+          label="Phân loại"
+          color={colors.quickPurple}
+          bgColor={colors.quickPurpleBg}
+          onPress={() => router.push('/(tabs)/categories')}
+        />
       </View>
 
+      {/* Pending Queue Header */}
       <View style={styles.sectionHeader}>
         <View style={styles.sectionTitleRow}>
           <Text style={styles.sectionTitle}>Hàng chờ phân loại</Text>
@@ -293,29 +423,68 @@ export default function OverviewScreen() {
     </View>
   );
 
-  const ListFooter =
-    recentTransactions.length > 0 ? (
-      <View style={styles.recentSection}>
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Giao dịch gần nhất</Text>
-          <Pressable
-            onPress={() => router.push('/(tabs)/transactions')}
-            hitSlop={TouchTarget.hitSlop}
-            style={({ pressed }) => [styles.seeAllBtn, pressed && { opacity: 0.7 }]}
-          >
-            <Text style={styles.seeAllText}>Xem tất cả</Text>
-            <Ionicons name="chevron-forward" size={14} color={colors.primary} />
-          </Pressable>
+  const ListFooter = (
+    <View style={styles.footerSections}>
+      {expenseSlices.length > 0 && (
+        <View style={styles.dashboardCard}>
+          <View style={styles.cardHeaderRow}>
+            <View style={styles.cardTitleLeft}>
+              <View style={[styles.miniHeaderIcon, { backgroundColor: colors.primarySoft }]}>
+                <Ionicons name="pie-chart" size={14} color={colors.primary} />
+              </View>
+              <Text style={styles.cardHeaderTitle}>Chi tiêu theo danh mục</Text>
+            </View>
+            <Pressable
+              onPress={() => router.push('/(tabs)/statistics')}
+              hitSlop={TouchTarget.hitSlop}
+              style={({ pressed }) => [styles.seeAllBtn, pressed && { opacity: 0.7 }]}
+            >
+              <Text style={styles.seeAllText}>Xem chi tiết</Text>
+              <Ionicons name="chevron-forward" size={14} color={colors.info} />
+            </Pressable>
+          </View>
+
+          <PieChartSvg
+            data={expenseSlices}
+            totalAmount={monthlyExpense}
+            centerLabel="Tổng chi"
+            layout="horizontal"
+            onPressSlice={() => router.push('/(tabs)/statistics')}
+          />
         </View>
-        <View style={{ position: 'relative', overflow: 'visible' }}>
-          <View style={styles.recentCard}>{recentTransactions.map(renderRecentTxRow)}</View>
-          <GardenSprouts variant="minimal" />
+      )}
+
+      {recentTransactions.length > 0 && (
+        <View style={styles.dashboardCard}>
+          <View style={styles.cardHeaderRow}>
+            <View style={styles.cardTitleLeft}>
+              <View style={[styles.miniHeaderIcon, { backgroundColor: colors.infoSoft }]}>
+                <Ionicons name="time" size={14} color={colors.info} />
+              </View>
+              <Text style={styles.cardHeaderTitle}>Giao dịch gần nhất</Text>
+            </View>
+            <Pressable
+              onPress={() => router.push('/(tabs)/transactions')}
+              hitSlop={TouchTarget.hitSlop}
+              style={({ pressed }) => [styles.seeAllBtn, pressed && { opacity: 0.7 }]}
+            >
+              <Text style={styles.seeAllText}>Xem tất cả</Text>
+              <Ionicons name="chevron-forward" size={14} color={colors.info} />
+            </Pressable>
+          </View>
+
+          <View style={styles.recentList}>
+            {recentTransactions.map((tx, idx) => renderRecentTxRow(tx, idx))}
+          </View>
         </View>
-      </View>
-    ) : null;
+      )}
+    </View>
+  );
 
   return (
-    <SafeAreaView style={styles.container} edges={['left', 'right']}>
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+      <BotanicalBackground />
+
       {isBatchMode && (
         <View style={styles.batchHeaderBar}>
           <View style={styles.batchHeaderLeft}>
@@ -377,18 +546,15 @@ export default function OverviewScreen() {
             />
           )}
           ListHeaderComponent={ListHeader}
-          ListFooterComponent={ListFooter ?? undefined}
+          ListFooterComponent={ListFooter}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             <EmptyState
+              compact
               title="Hàng chờ đang trống"
-              subtitle="Thông báo biến động số dư từ ngân hàng hoặc ví điện tử sẽ tự động xuất hiện tại đây để bạn phân loại nhanh chóng."
+              subtitle="Thông báo biến động số dư sẽ tự động xuất hiện tại đây."
               mood="chill"
-              mascotSize={94}
-              ctaLabel="Ghi chép giao dịch mới"
-              ctaIcon="add"
-              onCtaPress={() => router.push('/modal/manual-transaction')}
             />
           }
         />
@@ -442,12 +608,44 @@ const createStyles = (colors: ThemeColors) =>
       backgroundColor: colors.background,
     },
     listContent: {
-      padding: Spacing.base,
-      paddingBottom: Spacing.xxxl + 40,
+      paddingHorizontal: Spacing.base,
+      paddingTop: Spacing.sm,
+      paddingBottom: Spacing.xxxl + 28,
     },
     headerSection: {
       gap: Spacing.base,
       marginBottom: Spacing.sm,
+    },
+    greetingHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingTop: Spacing.xs,
+    },
+    greetingTextCol: {
+      gap: 1,
+    },
+    greetingSub: {
+      color: colors.textSecondary,
+      fontSize: 13,
+      fontWeight: '600',
+    },
+    greetingTitle: {
+      ...Typography.display,
+      fontSize: 22,
+      lineHeight: 28,
+      color: colors.text,
+    },
+    settingsIconBtn: {
+      width: 42,
+      height: 42,
+      borderRadius: 21,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      alignItems: 'center',
+      justifyContent: 'center',
+      ...Shadows.card,
     },
     permBanner: {
       backgroundColor: colors.warningSoft,
@@ -456,7 +654,7 @@ const createStyles = (colors: ThemeColors) =>
       padding: Spacing.md,
       flexDirection: 'row',
       alignItems: 'center',
-      borderRadius: Radius.lg,
+      borderRadius: Radius.xl,
       gap: Spacing.md,
     },
     permIconBox: {
@@ -485,7 +683,7 @@ const createStyles = (colors: ThemeColors) =>
       backgroundColor: colors.warning,
       paddingHorizontal: Spacing.md,
       minHeight: TouchTarget.minSize - 6,
-      borderRadius: Radius.md,
+      borderRadius: Radius.pill,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -494,43 +692,12 @@ const createStyles = (colors: ThemeColors) =>
       fontWeight: '700',
       fontSize: 12,
     },
-    quickActionsRow: {
+    quickActionsGrid: {
       flexDirection: 'row',
-      gap: Spacing.md,
-    },
-    primaryActionBtn: {
-      flex: 1.4,
-      minHeight: TouchTarget.minSize + 4,
-      backgroundColor: colors.primary,
-      borderRadius: Radius.lg,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
+      alignItems: 'flex-start',
+      justifyContent: 'space-between',
+      paddingVertical: Spacing.xs,
       gap: Spacing.sm,
-      paddingHorizontal: Spacing.base,
-    },
-    primaryActionText: {
-      color: colors.onPrimary,
-      fontSize: 14,
-      fontWeight: '700',
-    },
-    secondaryActionBtn: {
-      flex: 1,
-      minHeight: TouchTarget.minSize + 4,
-      backgroundColor: colors.surface,
-      borderRadius: Radius.lg,
-      borderWidth: 1,
-      borderColor: colors.border,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: Spacing.sm,
-      paddingHorizontal: Spacing.base,
-    },
-    secondaryActionText: {
-      color: colors.text,
-      fontSize: 14,
-      fontWeight: '600',
     },
     sectionHeader: {
       flexDirection: 'row',
@@ -544,8 +711,8 @@ const createStyles = (colors: ThemeColors) =>
       gap: Spacing.sm,
     },
     sectionTitle: {
-      ...Typography.title,
-      fontSize: 16,
+      ...Typography.subtitle,
+      fontSize: 15.5,
       color: colors.text,
     },
     countBadge: {
@@ -565,37 +732,65 @@ const createStyles = (colors: ThemeColors) =>
       ...Typography.caption,
       color: colors.textMuted,
     },
-    recentSection: {
-      marginTop: Spacing.sm,
+    footerSections: {
+      marginTop: Spacing.md,
+      gap: Spacing.base,
+    },
+    dashboardCard: {
+      backgroundColor: colors.surface,
+      borderRadius: Radius.xl,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: Spacing.base,
+      gap: Spacing.md,
+      ...Shadows.card,
+    },
+    cardHeaderRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    cardTitleLeft: {
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: Spacing.sm,
+    },
+    miniHeaderIcon: {
+      width: 26,
+      height: 26,
+      borderRadius: 13,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    cardHeaderTitle: {
+      color: colors.text,
+      fontSize: 15,
+      fontWeight: '700',
     },
     seeAllBtn: {
       flexDirection: 'row',
       alignItems: 'center',
-      minHeight: TouchTarget.minSize - 8,
       gap: 2,
     },
     seeAllText: {
-      color: colors.primary,
-      fontSize: 13,
+      color: colors.info,
+      fontSize: 12.5,
       fontWeight: '600',
     },
-    recentCard: {
-      backgroundColor: colors.surface,
-      borderRadius: Radius.lg,
-      borderWidth: 1,
-      borderColor: colors.border,
-      overflow: 'hidden',
-      ...Shadows.card,
+    recentList: {
+      gap: 0,
     },
     recentRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      padding: Spacing.md,
-      minHeight: 60,
+      paddingVertical: Spacing.sm + 2,
       borderBottomWidth: 1,
       borderBottomColor: colors.divider,
       gap: Spacing.md,
+    },
+    recentRowLast: {
+      borderBottomWidth: 0,
+      paddingBottom: 2,
     },
     recentInfo: {
       flex: 1,
@@ -607,11 +802,12 @@ const createStyles = (colors: ThemeColors) =>
       fontWeight: '600',
     },
     recentMeta: {
-      color: colors.textSecondary,
-      fontSize: 12,
+      color: colors.textMuted,
+      fontSize: 11.5,
     },
     recentAmount: {
       ...Typography.amountMd,
+      fontSize: 14.5,
     },
     batchHeaderBar: {
       flexDirection: 'row',
@@ -647,7 +843,7 @@ const createStyles = (colors: ThemeColors) =>
       backgroundColor: colors.primarySoft,
       paddingHorizontal: Spacing.md,
       minHeight: TouchTarget.minSize - 4,
-      borderRadius: Radius.md,
+      borderRadius: Radius.pill,
       gap: 6,
     },
     selectAllText: {
@@ -676,7 +872,7 @@ const createStyles = (colors: ThemeColors) =>
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: colors.expenseSoft,
-      borderRadius: Radius.md,
+      borderRadius: Radius.pill,
       borderWidth: 1,
       borderColor: colors.expenseBorder,
       gap: 6,
@@ -693,7 +889,7 @@ const createStyles = (colors: ThemeColors) =>
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: colors.primary,
-      borderRadius: Radius.md,
+      borderRadius: Radius.pill,
       gap: 6,
     },
     batchClassifyBtnText: {
