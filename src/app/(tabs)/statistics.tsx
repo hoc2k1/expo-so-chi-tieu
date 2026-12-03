@@ -20,12 +20,14 @@ import {
 import { useFilterOptions } from '../../hooks/useFilterOptions';
 import { usePullToRefresh } from '../../hooks/usePullToRefresh';
 import { PieChartSvg } from '../../components/PieChartSvg';
+import { BarChartSvg, BarChartItem } from '../../components/BarChartSvg';
 import { DateRangePickerModal } from '../../components/DateRangePickerModal';
 import { MultiSelectGridModal } from '../../components/MultiSelectGridModal';
 import { BotanicalBackground, GardenCard } from '../../components/GardenDecor';
 import { ChibiCategoryBadge, FadeInUpView } from '../../components/Motion';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { TypeSwitcher } from '../../components/ui/TypeSwitcher';
+import { OptionPills } from '../../components/ui/OptionPills';
 import {
   TimeRangeBar,
   FilterDropdownRow,
@@ -40,12 +42,28 @@ import {
   Shadows,
 } from '../../constants/theme';
 
+type StatsViewMode = 'category' | 'month' | 'year';
+
+const VIEW_MODE_OPTIONS: { id: StatsViewMode; label: string }[] = [
+  { id: 'category', label: 'Theo danh mục' },
+  { id: 'month', label: 'Theo tháng' },
+  { id: 'year', label: 'Theo năm' },
+];
+
 export default function StatisticsScreen() {
   const { transactions, categories, setTransactionFilter } = useApp();
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { categoryOptions, bankOptions } = useFilterOptions(transactions, categories);
   const { refreshControl, refreshKey } = usePullToRefresh();
+
+  const currentYear = new Date().getFullYear();
+  const [viewMode, setViewMode] = useState<StatsViewMode>('category');
+  const [selectedYear, setSelectedYear] = useState<number>(currentYear);
+  const [selectedMonthKey, setSelectedMonthKey] = useState<string | null>(
+    String(new Date().getMonth() + 1)
+  );
+  const [selectedYearKey, setSelectedYearKey] = useState<string | null>(String(currentYear));
 
   const [timeRange, setTimeRange] = useState<TimeRangePreset>('month');
   const [customStart, setCustomStart] = useState<string>(() => getDefaultMonthStartDisplay());
@@ -58,7 +76,7 @@ export default function StatisticsScreen() {
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([]);
   const [activeType, setActiveType] = useState<TransactionType>('expense');
 
-  const scopedTransactions = useMemo(() => {
+  const baseFilteredTransactions = useMemo(() => {
     return transactions.filter((tx) => {
       if (selectedSources.length > 0 && !selectedSources.includes(tx.source)) {
         return false;
@@ -66,15 +84,65 @@ export default function StatisticsScreen() {
       if (selectedCategoryIds.length > 0 && !selectedCategoryIds.includes(tx.categoryId)) {
         return false;
       }
-      return isTransactionInTimeRange(
-        tx.timestamp,
-        tx.date,
-        timeRange,
-        customStart,
-        customEnd
-      );
+      return true;
     });
-  }, [transactions, selectedSources, selectedCategoryIds, timeRange, customStart, customEnd]);
+  }, [transactions, selectedSources, selectedCategoryIds]);
+
+  const scopedTransactions = useMemo(() => {
+    return baseFilteredTransactions.filter((tx) =>
+      isTransactionInTimeRange(tx.timestamp, tx.date, timeRange, customStart, customEnd)
+    );
+  }, [baseFilteredTransactions, timeRange, customStart, customEnd]);
+
+  const monthlyData = useMemo<BarChartItem[]>(() => {
+    const buckets = Array.from({ length: 12 }, (_, idx) => ({
+      key: String(idx + 1),
+      label: `T${idx + 1}`,
+      detailTitle: `Tháng ${idx + 1}/${selectedYear}`,
+      income: 0,
+      expense: 0,
+      net: 0,
+      count: 0,
+    }));
+
+    baseFilteredTransactions.forEach((tx) => {
+      const d = new Date(tx.timestamp);
+      if (d.getFullYear() !== selectedYear) return;
+      const bucket = buckets[d.getMonth()];
+      if (tx.type === 'income') bucket.income += tx.amount;
+      else bucket.expense += tx.amount;
+      bucket.count += 1;
+    });
+
+    buckets.forEach((b) => {
+      b.net = b.income - b.expense;
+    });
+    return buckets;
+  }, [baseFilteredTransactions, selectedYear]);
+
+  const yearlyData = useMemo<BarChartItem[]>(() => {
+    const map: Record<number, { income: number; expense: number; count: number }> = {};
+    baseFilteredTransactions.forEach((tx) => {
+      const y = new Date(tx.timestamp).getFullYear();
+      if (!map[y]) map[y] = { income: 0, expense: 0, count: 0 };
+      if (tx.type === 'income') map[y].income += tx.amount;
+      else map[y].expense += tx.amount;
+      map[y].count += 1;
+    });
+
+    return Object.keys(map)
+      .map(Number)
+      .sort((a, b) => a - b)
+      .map((y) => ({
+        key: String(y),
+        label: String(y),
+        detailTitle: `Năm ${y}`,
+        income: map[y].income,
+        expense: map[y].expense,
+        net: map[y].income - map[y].expense,
+        count: map[y].count,
+      }));
+  }, [baseFilteredTransactions]);
 
   const totalIncome = useMemo(
     () =>
@@ -147,8 +215,32 @@ export default function StatisticsScreen() {
     router.push('/(tabs)/transactions');
   };
 
+  const handleDrillDownPeriod = (year: number, month?: number) => {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const start =
+      month !== undefined
+        ? `01/${pad(month)}/${year} 00:00`
+        : `01/01/${year} 00:00`;
+    const lastDay =
+      month !== undefined ? new Date(year, month, 0).getDate() : 31;
+    const endMonth = month !== undefined ? pad(month) : '12';
+    const end = `${pad(lastDay)}/${endMonth}/${year} 23:59`;
+
+    setTransactionFilter({
+      type: 'all',
+      categoryIds: selectedCategoryIds,
+      sources: selectedSources,
+      timeRange: 'custom',
+      customStartDate: start,
+      customEndDate: end,
+      searchQuery: '',
+    });
+    router.push('/(tabs)/transactions');
+  };
+
   const handleResetFilters = () => {
     setTimeRange('month');
+    setSelectedYear(currentYear);
     setSelectedSources([]);
     setSelectedCategoryIds([]);
   };
@@ -156,17 +248,58 @@ export default function StatisticsScreen() {
   const hasActiveFilter =
     selectedSources.length > 0 ||
     selectedCategoryIds.length > 0 ||
-    timeRange !== 'month';
+    (viewMode === 'category' && timeRange !== 'month') ||
+    (viewMode === 'month' && selectedYear !== currentYear);
+
+  const displayBalanceDiff = useMemo(() => {
+    if (viewMode === 'category') return balanceDiff;
+    const list = viewMode === 'month' ? monthlyData : yearlyData;
+    return list.reduce((sum, item) => sum + item.net, 0);
+  }, [viewMode, balanceDiff, monthlyData, yearlyData]);
+
+  const activeBarData = viewMode === 'month' ? monthlyData : yearlyData;
+  const nonEmptyBarRows = useMemo(
+    () => activeBarData.filter((item) => item.count > 0).slice().reverse(),
+    [activeBarData]
+  );
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
       <BotanicalBackground />
       <View style={styles.stickyFilterContainer}>
-        <TimeRangeBar
-          value={timeRange}
-          onChange={setTimeRange}
-          onCustomPress={() => setShowDateModal(true)}
+        <OptionPills
+          options={VIEW_MODE_OPTIONS}
+          value={viewMode}
+          onChange={setViewMode}
         />
+
+        {viewMode === 'category' && (
+          <TimeRangeBar
+            value={timeRange}
+            onChange={setTimeRange}
+            onCustomPress={() => setShowDateModal(true)}
+          />
+        )}
+
+        {viewMode === 'month' && (
+          <View style={styles.yearSelectorBar}>
+            <Pressable
+              style={({ pressed }) => [styles.yearArrowBtn, pressed && { opacity: 0.7 }]}
+              onPress={() => setSelectedYear((y) => y - 1)}
+              hitSlop={8}
+            >
+              <Ionicons name="chevron-back" size={18} color={colors.text} />
+            </Pressable>
+            <Text style={styles.yearSelectorText}>Năm {selectedYear}</Text>
+            <Pressable
+              style={({ pressed }) => [styles.yearArrowBtn, pressed && { opacity: 0.7 }]}
+              onPress={() => setSelectedYear((y) => y + 1)}
+              hitSlop={8}
+            >
+              <Ionicons name="chevron-forward" size={18} color={colors.text} />
+            </Pressable>
+          </View>
+        )}
 
         <FilterDropdownRow
           selectedSourcesCount={selectedSources.length}
@@ -179,7 +312,7 @@ export default function StatisticsScreen() {
         />
 
         <AppliedFilterBanners
-          timeRange={timeRange}
+          timeRange={viewMode === 'category' ? timeRange : 'all'}
           customStartDate={customStart}
           customEndDate={customEnd}
           activeCategoryIds={selectedCategoryIds}
@@ -200,113 +333,213 @@ export default function StatisticsScreen() {
         <FadeInUpView triggerKey={refreshKey} style={{ gap: Spacing.md }}>
         {/* Net Balance Card */}
         <GardenCard contentStyle={styles.balanceCard}>
-          <Text style={styles.summaryLabel}>Chênh lệch (Số dư ròng)</Text>
+          <Text style={styles.summaryLabel}>
+            {viewMode === 'category'
+              ? 'Chênh lệch (Số dư ròng)'
+              : viewMode === 'month'
+                ? `Số dư ròng năm ${selectedYear}`
+                : 'Số dư ròng tất cả các năm'}
+          </Text>
           <Text
             style={[
               styles.balanceValue,
-              { color: balanceDiff >= 0 ? colors.income : colors.expense },
+              { color: displayBalanceDiff >= 0 ? colors.income : colors.expense },
             ]}
           >
-            {balanceDiff >= 0 ? '+' : '-'}
-            {formatCurrency(balanceDiff)}
+            {displayBalanceDiff >= 0 ? '+' : '-'}
+            {formatCurrency(displayBalanceDiff)}
           </Text>
         </GardenCard>
 
-        <TypeSwitcher
-          value={activeType}
-          onChange={setActiveType}
-          expenseLabel="Cơ cấu Chi tiêu"
-          incomeLabel="Cơ cấu Thu nhập"
-          showIcons
-        />
-
-        {/* Donut Chart Card */}
-        {categoryBreakdown.length > 0 && (
-          <GardenCard variant="card" contentStyle={styles.pieContainer}>
-            <Text style={styles.pieTitle}>
-              Phân bổ {activeType === 'expense' ? 'Chi tiêu' : 'Thu nhập'} theo danh mục
-            </Text>
-            <PieChartSvg
-              data={categoryBreakdown}
-              totalAmount={activeType === 'expense' ? totalExpense : totalIncome}
-              centerLabel={activeType === 'expense' ? 'Tổng chi' : 'Tổng thu'}
-              onPressSlice={(categoryId) => handleDrillDown(categoryId)}
+        {viewMode === 'category' ? (
+          <>
+            <TypeSwitcher
+              value={activeType}
+              onChange={setActiveType}
+              expenseLabel="Cơ cấu Chi tiêu"
+              incomeLabel="Cơ cấu Thu nhập"
+              showIcons
             />
-          </GardenCard>
-        )}
 
-        {/* Ranked Categories Breakdown */}
-        <View style={styles.breakdownHeader}>
-          <Text style={styles.breakdownTitle}>
-            Xếp hạng {activeType === 'expense' ? 'khoản chi' : 'nguồn thu'} lớn nhất
-          </Text>
-          <Text style={styles.drillDownHint}>Chạm để xem chi tiết</Text>
-        </View>
-
-        {categoryBreakdown.length === 0 ? (
-          <EmptyState
-            title="Chưa có dữ liệu thống kê"
-            subtitle={`Chưa có giao dịch ${activeType === 'expense' ? 'chi tiêu' : 'thu nhập'} phù hợp với bộ lọc hiện tại.`}
-            mood="curious"
-            mascotSize={88}
-            ctaLabel={hasActiveFilter ? 'Đặt lại bộ lọc' : 'Thêm giao dịch mới'}
-            ctaIcon={hasActiveFilter ? 'refresh' : 'add'}
-            onCtaPress={() =>
-              hasActiveFilter
-                ? handleResetFilters()
-                : router.push('/modal/manual-transaction')
-            }
-          />
-        ) : (
-          categoryBreakdown.map((item, idx) => (
-            <Pressable
-              key={item.categoryId}
-              style={({ pressed }) => [styles.catCard, pressed && { opacity: 0.85 }]}
-              onPress={() => handleDrillDown(item.categoryId)}
-            >
-              <View style={styles.catCardTop}>
-                <View style={styles.rankBadge}>
-                  <Text style={styles.rankText}>#{idx + 1}</Text>
-                </View>
-
-                <ChibiCategoryBadge icon={item.icon} color={item.color} size={40} />
-
-                <View style={styles.catInfo}>
-                  <View style={styles.catNameRow}>
-                    <Text style={styles.catName} numberOfLines={1}>
-                      {item.categoryName}
-                    </Text>
-                    <Text style={styles.catCount}>({item.count} GD)</Text>
-                  </View>
-                  <Text style={styles.catPercent}>{item.percentage.toFixed(1)}% tổng</Text>
-                </View>
-
-                <View style={styles.catAmountBox}>
-                  <Text
-                    style={[
-                      styles.catAmount,
-                      { color: activeType === 'expense' ? colors.expense : colors.income },
-                    ]}
-                  >
-                    {formatCurrency(item.total)}
-                  </Text>
-                  <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
-                </View>
-              </View>
-
-              <View style={styles.progressTrack}>
-                <View
-                  style={[
-                    styles.progressFill,
-                    {
-                      width: `${Math.max(item.percentage, 2)}%`,
-                      backgroundColor: item.color,
-                    },
-                  ]}
+            {/* Donut Chart Card */}
+            {categoryBreakdown.length > 0 && (
+              <GardenCard variant="card" contentStyle={styles.pieContainer}>
+                <Text style={styles.pieTitle}>
+                  Phân bổ {activeType === 'expense' ? 'Chi tiêu' : 'Thu nhập'} theo danh mục
+                </Text>
+                <PieChartSvg
+                  data={categoryBreakdown}
+                  totalAmount={activeType === 'expense' ? totalExpense : totalIncome}
+                  centerLabel={activeType === 'expense' ? 'Tổng chi' : 'Tổng thu'}
+                  onPressSlice={(categoryId) => handleDrillDown(categoryId)}
                 />
-              </View>
-            </Pressable>
-          ))
+              </GardenCard>
+            )}
+
+            {/* Ranked Categories Breakdown */}
+            <View style={styles.breakdownHeader}>
+              <Text style={styles.breakdownTitle}>
+                Xếp hạng {activeType === 'expense' ? 'khoản chi' : 'nguồn thu'} lớn nhất
+              </Text>
+              <Text style={styles.drillDownHint}>Chạm để xem chi tiết</Text>
+            </View>
+
+            {categoryBreakdown.length === 0 ? (
+              <EmptyState
+                title="Chưa có dữ liệu thống kê"
+                subtitle={`Chưa có giao dịch ${activeType === 'expense' ? 'chi tiêu' : 'thu nhập'} phù hợp với bộ lọc hiện tại.`}
+                mood="curious"
+                mascotSize={88}
+                ctaLabel={hasActiveFilter ? 'Đặt lại bộ lọc' : 'Thêm giao dịch mới'}
+                ctaIcon={hasActiveFilter ? 'refresh' : 'add'}
+                onCtaPress={() =>
+                  hasActiveFilter
+                    ? handleResetFilters()
+                    : router.push('/modal/manual-transaction')
+                }
+              />
+            ) : (
+              categoryBreakdown.map((item, idx) => (
+                <Pressable
+                  key={item.categoryId}
+                  style={({ pressed }) => [styles.catCard, pressed && { opacity: 0.85 }]}
+                  onPress={() => handleDrillDown(item.categoryId)}
+                >
+                  <View style={styles.catCardTop}>
+                    <View style={styles.rankBadge}>
+                      <Text style={styles.rankText}>#{idx + 1}</Text>
+                    </View>
+
+                    <ChibiCategoryBadge icon={item.icon} color={item.color} size={40} />
+
+                    <View style={styles.catInfo}>
+                      <View style={styles.catNameRow}>
+                        <Text style={styles.catName} numberOfLines={1}>
+                          {item.categoryName}
+                        </Text>
+                        <Text style={styles.catCount}>({item.count} GD)</Text>
+                      </View>
+                      <Text style={styles.catPercent}>{item.percentage.toFixed(1)}% tổng</Text>
+                    </View>
+
+                    <View style={styles.catAmountBox}>
+                      <Text
+                        style={[
+                          styles.catAmount,
+                          { color: activeType === 'expense' ? colors.expense : colors.income },
+                        ]}
+                      >
+                        {formatCurrency(item.total)}
+                      </Text>
+                      <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+                    </View>
+                  </View>
+
+                  <View style={styles.progressTrack}>
+                    <View
+                      style={[
+                        styles.progressFill,
+                        {
+                          width: `${Math.max(item.percentage, 2)}%`,
+                          backgroundColor: item.color,
+                        },
+                      ]}
+                    />
+                  </View>
+                </Pressable>
+              ))
+            )}
+          </>
+        ) : (
+          <>
+            {activeBarData.length > 0 && (
+              <GardenCard variant="card" contentStyle={styles.pieContainer}>
+                <Text style={styles.pieTitle}>
+                  {viewMode === 'month'
+                    ? `Thu & Chi các tháng năm ${selectedYear}`
+                    : 'Thu & Chi qua các năm'}
+                </Text>
+                <BarChartSvg
+                  data={activeBarData}
+                  selectedKey={viewMode === 'month' ? selectedMonthKey : selectedYearKey}
+                  onSelect={(key) =>
+                    viewMode === 'month'
+                      ? setSelectedMonthKey(key)
+                      : setSelectedYearKey(key)
+                  }
+                />
+              </GardenCard>
+            )}
+
+            <View style={styles.breakdownHeader}>
+              <Text style={styles.breakdownTitle}>
+                {viewMode === 'month'
+                  ? `Chi tiết từng tháng (${selectedYear})`
+                  : 'Chi tiết từng năm'}
+              </Text>
+              <Text style={styles.drillDownHint}>Chạm để xem giao dịch</Text>
+            </View>
+
+            {nonEmptyBarRows.length === 0 ? (
+              <EmptyState
+                title="Chưa có dữ liệu thống kê"
+                subtitle={
+                  viewMode === 'month'
+                    ? `Chưa có giao dịch nào trong năm ${selectedYear} phù hợp với bộ lọc.`
+                    : 'Chưa có giao dịch nào phù hợp với bộ lọc hiện tại.'
+                }
+                mood="curious"
+                mascotSize={88}
+                ctaLabel={hasActiveFilter ? 'Đặt lại bộ lọc' : 'Thêm giao dịch mới'}
+                ctaIcon={hasActiveFilter ? 'refresh' : 'add'}
+                onCtaPress={() =>
+                  hasActiveFilter
+                    ? handleResetFilters()
+                    : router.push('/modal/manual-transaction')
+                }
+              />
+            ) : (
+              nonEmptyBarRows.map((item) => (
+                <Pressable
+                  key={item.key}
+                  style={({ pressed }) => [styles.catCard, pressed && { opacity: 0.85 }]}
+                  onPress={() =>
+                    viewMode === 'month'
+                      ? handleDrillDownPeriod(selectedYear, Number(item.key))
+                      : handleDrillDownPeriod(Number(item.key))
+                  }
+                >
+                  <View style={styles.periodRowTop}>
+                    <View style={styles.catNameRow}>
+                      <Text style={styles.catName}>{item.detailTitle}</Text>
+                      <Text style={styles.catCount}>({item.count} GD)</Text>
+                    </View>
+                    <View style={styles.catAmountBox}>
+                      <Text
+                        style={[
+                          styles.catAmount,
+                          { color: item.net >= 0 ? colors.income : colors.expense },
+                        ]}
+                      >
+                        {item.net >= 0 ? '+' : '-'}
+                        {formatCurrency(item.net)}
+                      </Text>
+                      <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+                    </View>
+                  </View>
+
+                  <View style={styles.periodMetricsRow}>
+                    <Text style={[styles.periodMetricText, { color: colors.income }]}>
+                      Thu: +{formatCurrency(item.income)}
+                    </Text>
+                    <Text style={[styles.periodMetricText, { color: colors.expense }]}>
+                      Chi: -{formatCurrency(item.expense)}
+                    </Text>
+                  </View>
+                </Pressable>
+              ))
+            )}
+          </>
         )}
         </FadeInUpView>
       </ScrollView>
@@ -481,5 +714,47 @@ const createStyles = (colors: ThemeColors) =>
     progressFill: {
       height: '100%',
       borderRadius: Radius.pill,
+    },
+    yearSelectorBar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      backgroundColor: colors.surface,
+      borderRadius: Radius.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      paddingHorizontal: Spacing.md,
+      paddingVertical: Spacing.xs + 2,
+    },
+    yearArrowBtn: {
+      width: 32,
+      height: 32,
+      borderRadius: Radius.md,
+      backgroundColor: colors.surfaceSecondary,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    yearSelectorText: {
+      color: colors.text,
+      fontSize: 15,
+      fontWeight: '700',
+    },
+    periodRowTop: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: Spacing.sm,
+    },
+    periodMetricsRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      paddingTop: Spacing.xs,
+      borderTopWidth: 1,
+      borderTopColor: colors.divider,
+    },
+    periodMetricText: {
+      ...Typography.amountMd,
+      fontSize: 12,
+      fontWeight: '600',
     },
   });
